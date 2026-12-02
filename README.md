@@ -15,7 +15,7 @@
 - `images/`: 768×768 WebP 그림
 - `manifest.webmanifest`, `icons/`, `sw.js`: 홈 화면 설치와 오프라인 캐시
 
-빌드 과정 없음. 파일을 고치고 push하면 GitHub Pages에 바로 반영됩니다. 앱 코드를 바꾸면 `sw.js`의 `VERSION`도 올려 주세요.
+빌드 과정 없음. GitHub Pages는 `gh-pages` 브랜치에서 배포돼요. `main`을 고친 뒤 `git push origin main main:gh-pages`로 두 브랜치를 같이 올리면 반영됩니다. 앱 코드를 바꾸면 `sw.js`의 `VERSION`도 올려 주세요.
 
 ## 그림
 2026-12-02에 Figma AI로 이 앱을 위해 만든 그림입니다. 디자인: https://www.figma.com/design/rV2eqoCmKef6JQKKPyZaI6
