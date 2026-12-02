@@ -151,7 +151,6 @@ button { transition: transform .12s ease, opacity .2s; }
 .mic:disabled .mic-core { animation: none; }
 .listening-label { position: absolute; left: 700px; top: 670px; font-size: 30px; color: var(--sky); opacity: 0; transition: opacity .2s; }
 #screen-quiz.listening .listening-label { opacity: 1; }
-#screen-quiz.listening .round-btn, #screen-quiz.listening .parent-ok { opacity: .35; }
 .heard { position: absolute; left: 40px; bottom: 34px; font-family: var(--parent); font-size: 15px; color: var(--muted); max-width: 360px; }
 .parent-ok {
   position: absolute; right: 40px; bottom: 40px; height: 48px; padding: 0 22px; border-radius: 24px;

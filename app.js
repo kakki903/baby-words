@@ -119,12 +119,15 @@ function hush() { speakToken++; if (synth) synth.cancel(); }
 /* ---------- Korean matching ---------- */
 const norm = (s) => (s || '').toLowerCase().normalize('NFC').replace(/[^0-9a-z가-힣]/g, '');
 const syllables = (s) => [...(s || '').replace(/\s/g, '')];
+// ㅔ/ㅐ, ㅖ/ㅒ sound the same in everyday Korean, so treat them as one vowel
+const VOWEL_SAME = { 5: 1, 7: 3 };
 function jamo(s) {
   const out = [];
   for (const ch of s) {
     const c = ch.charCodeAt(0) - 0xac00;
     if (c >= 0 && c < 11172) {
-      out.push('c' + Math.floor(c / 588), 'v' + Math.floor((c % 588) / 28));
+      const v = Math.floor((c % 588) / 28);
+      out.push('c' + Math.floor(c / 588), 'v' + (VOWEL_SAME[v] ?? v));
       if (c % 28) out.push('j' + (c % 28));
     } else out.push(ch);
   }
@@ -140,22 +143,38 @@ function edit(a, b) {
   }
   return prev[n];
 }
+const CHO_GROUP = [0, 0, 2, 3, 3, 5, 6, 7, 7, 9, 9, 11, 12, 12, 12, 0, 3, 7, 18]; // ㄱㄲㅋ, ㄷㄸㅌ, ㅂㅃㅍ, ㅅㅆ, ㅈㅉㅊ
+function similarFirst(x, y) {
+  const a = jamo(x)[0], b = jamo(y)[0];
+  if (a === b) return true;
+  if (!a || !b || a[0] !== 'c' || b[0] !== 'c') return false;
+  return CHO_GROUP[+a.slice(1)] === CHO_GROUP[+b.slice(1)];
+}
+const PARTICLE = /^(야|이야|요|이요|예요|이에요|다|이다|네)$/;
+const sameJamo = (a, b) => jamo(a).join() === jamo(b).join();
+// 정답 판정: 글자 수가 같아야 하고, 비슷한 발음은 자모 1~2개 차이까지만 봐줌
 function matchOne(heard, target, mode) {
   const a = norm(heard), t = norm(target);
   if (!a || !t) return false;
-  if (a === t) return true;
-  if (mode === 'strict') return a.startsWith(t) && a.length - t.length <= 2; // "사과야", "곰이요"
-  if (a.includes(t)) return true;
+  if (sameJamo(a, t)) return true;
+  // the whole word said, optionally followed by a particle: "사과야", "곰이요"
+  if (a.startsWith(t) && PARTICLE.test(a.slice(t.length))) return true;
+  if (mode === 'strict') return false;
+  const isLatin = /^[a-z]+$/.test(t);
+  if (isLatin) return t.length >= 3 && a.includes(t);
+  const tc = [...t], L = tc.length;
+  if (L >= 2 && a.includes(t)) return true; // "이건 사과" — the full word appears
+  if (L === 1) return false; // 한 글자 단어는 정확히 그 글자일 때만 (배, 곰, 감, 귤)
   const tj = jamo(t);
-  const allowed = mode === 'lenient' ? Math.max(1, Math.round(tj.length * 0.4)) : Math.round(tj.length * 0.25);
-  const chars = [...a], L = [...t].length;
-  for (let len = Math.max(1, L - 1); len <= L + 1; len++) {
-    for (let i = 0; i + len <= chars.length; i++) {
-      if (edit(jamo(chars.slice(i, i + len).join('')), tj) <= allowed) return true;
-    }
+  const allowed = mode === 'lenient' ? (L === 2 ? 1 : 2) : (L === 2 ? 0 : 1);
+  if (!allowed) return false;
+  const chars = [...a];
+  // compare only windows with the same number of syllables as the answer
+  for (let i = 0; i + L <= chars.length; i++) {
+    const win = chars.slice(i, i + L);
+    if (!similarFirst(win[0], tc[0])) continue; // first sound must match (ㄱ/ㅋ/ㄲ 같은 비슷한 소리는 봐줌)
+    if (edit(jamo(win.join('')), tj) <= allowed) return true;
   }
-  // 너그럽게: 첫 글자만 맞아도 정답 (예: "강" / "강아" → 강아지)
-  if (mode === 'lenient' && L >= 2 && chars[0] === [...t][0] && chars.length <= L) return true;
   return false;
 }
 function isCorrect(alts, word) {
@@ -165,7 +184,7 @@ function isCorrect(alts, word) {
 
 /* ---------- speech recognition ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let activeRec = null;
+let activeRec = null, activeFinish = null;
 function listen(word, { silenceMs = 5000, maxMs = 9000 } = {}) {
   return new Promise((resolve) => {
     if (!SR) return resolve({ alts: [], error: 'unsupported' });
@@ -180,10 +199,11 @@ function listen(word, { silenceMs = 5000, maxMs = 9000 } = {}) {
     const finish = (matched) => {
       if (done) return; done = true;
       clearTimeout(t1); clearTimeout(t2);
-      activeRec = null;
+      if (activeRec === rec) { activeRec = null; activeFinish = null; }
       try { rec.abort(); } catch {}
       resolve({ alts: [...alts], error, matched: !!matched });
     };
+    activeFinish = () => { error = error || 'aborted'; finish(false); };
     rec.onresult = (e) => {
       gotSound = true;
       for (let i = 0; i < e.results.length; i++) for (let j = 0; j < e.results[i].length; j++) {
@@ -199,7 +219,7 @@ function listen(word, { silenceMs = 5000, maxMs = 9000 } = {}) {
     try { rec.start(); } catch (err) { error = 'start-failed'; finish(false); }
   });
 }
-function stopListening() { if (activeRec) { try { activeRec.stop(); } catch {} } }
+function stopListening() { if (activeFinish) activeFinish(); }
 
 /* ---------- screens ---------- */
 function show(id) {
@@ -221,7 +241,7 @@ function renderHome() {
   $('#cats').style.gap = cats.length < 3 ? '80px' : '48px';
 }
 function goHome(talk = true) {
-  hush(); stopListening();
+  game.loop++; hush(); stopListening();
   renderHome(); show('home');
   if (talk) say('뭐랑 놀까?');
 }
@@ -232,7 +252,7 @@ $('#cats').addEventListener('click', (e) => {
 });
 
 /* ---------- round ---------- */
-const game = { cat: null, words: [], i: 0, attempts: 0, results: [], busy: false };
+const game = { cat: null, words: [], i: 0, attempts: 0, results: [], busy: false, loop: 0 };
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pickWords(cat) {
   const all = DATA.words.filter((w) => w.category === cat);
@@ -264,9 +284,11 @@ function setListening(on) {
   $('#btn-mic').classList.toggle('listening', on);
   $('#screen-quiz').classList.toggle('listening', on);
 }
+function onQuiz() { return !$('#screen-quiz').hidden; }
 function showQuestion() {
   const w = game.words[game.i];
-  game.attempts = 0; game.busy = false;
+  game.attempts = 0;
+  const my = ++game.loop; stopListening();
   show('quiz');
   setListening(false);
   $('#quiz-title').textContent = '';
@@ -275,39 +297,60 @@ function showQuestion() {
   const wrap = $('#quiz-img-wrap'); wrap.classList.remove('pop', 'shake'); void wrap.offsetWidth; wrap.classList.add('pop');
   renderSyllables(w, 0);
   renderProgress($('#progress'));
-  $('#btn-mic').disabled = false;
-  say(400, '이게 뭘까?');
+  say(400, '이게 뭘까?').then(() => { if (my === game.loop && onQuiz()) autoListen(true); });
 }
-async function onMic() {
-  if (game.busy) { stopListening(); return; }
+// what the app itself says; if the mic picks it up, ignore it
+const OWN_PROMPTS = ['이게뭘까', '다시해볼까', '말해볼까', '뭐랑놀까'];
+const isOwnEcho = (t) => { const n = norm(t); return OWN_PROMPTS.some((p) => n.includes(p)); };
+
+/* 그림이 나오면 버튼 없이 바로 듣기 시작하고, 끝나면 다시 듣는다 */
+async function autoListen(chime = false) {
+  const my = ++game.loop;
   const w = game.words[game.i];
-  hush(); audio();
-  game.busy = true;
-  setListening(true);
-  sfx.ding();
-  await sleep(250);
-  const r = await listen(w);
-  setListening(false);
-  game.busy = false;
-  if (game.words[game.i] !== w || $('#screen-quiz').hidden) return; // left the screen meanwhile
-  if (r.alts.length) $('#heard').textContent = '들린 말: ' + r.alts.slice(0, 3).join(', ');
-  if (r.matched || isCorrect(r.alts, w)) return correct();
-  if (!r.alts.length) {
-    if (r.error === 'not-allowed' || r.error === 'service-not-allowed') {
-      $('#heard').textContent = '마이크나 음성 인식이 허용되지 않았어요. 설정 > 앱 > Safari > 마이크를 확인해 주세요.';
-    } else if (r.error === 'unsupported') {
-      $('#heard').textContent = '이 화면에서는 음성 인식을 쓸 수 없어요. Safari에서 열어 보세요.';
-    } else if (r.error && r.error !== 'no-speech' && r.error !== 'aborted') {
-      $('#heard').textContent = '음성 인식 오류: ' + r.error;
+  let silent = 0;
+  if (chime) sfx.ding();
+  while (my === game.loop && onQuiz()) {
+    game.busy = true; setListening(true);
+    const r = await listen(w);
+    game.busy = false; setListening(false);
+    if (my !== game.loop || !onQuiz()) return;
+    const alts = r.alts.filter((t) => !isOwnEcho(t));
+    if (alts.length) $('#heard').textContent = '들린 말: ' + alts.slice(0, 3).join(', ');
+    if (r.matched || isCorrect(alts, w)) return correct();
+    if (!alts.length) {
+      if (['not-allowed', 'service-not-allowed', 'unsupported', 'start-failed', 'audio-capture'].includes(r.error)) {
+        $('#heard').textContent = r.error === 'unsupported'
+          ? '이 화면에서는 음성 인식을 쓸 수 없어요. Safari에서 열어 보세요.'
+          : '자동으로 듣지 못했어요. 마이크 버튼을 눌러 주세요. (계속 안 되면 설정 > 앱 > Safari > 마이크 확인)';
+        return; // idle: the yellow mic button starts listening again
+      }
+      silent++;
+      if (silent === 2 || silent === 4) {
+        await say('말해볼까?');
+        if (my !== game.loop) return;
+      }
+      if (silent >= 6) return; // about 30 seconds of quiet: rest until the mic is tapped
+      await sleep(150);
+      continue;
     }
-    return say('말해볼까?');
+    silent = 0;
+    const goOn = await wrong(my);
+    if (!goOn) return;
   }
-  wrong();
 }
-function wrong() {
+function onMic() {
+  audio(); hush();
+  if (game.busy) return; // already listening
+  autoListen(true);
+}
+function pauseAndSay(...parts) {
+  const my = ++game.loop; stopListening();
+  return say(...parts).then(() => { if (my === game.loop && onQuiz()) autoListen(); });
+}
+async function wrong(my) {
   const w = game.words[game.i];
   game.attempts++;
-  if (game.attempts >= 3) return revealAnswer();
+  if (game.attempts >= 3) { revealAnswer(); return false; }
   const syl = syllables(w.ko);
   const reveal = syl.length === 1 ? (game.attempts >= 2 ? 1 : 0) : Math.min(game.attempts, syl.length - 1);
   renderSyllables(w, reveal);
@@ -315,7 +358,8 @@ function wrong() {
   const t = $('#quiz-title'); t.textContent = ''; void t.offsetWidth; t.textContent = hint ? hint + '…?' : '다시 해볼까?';
   const wrap = $('#quiz-img-wrap'); wrap.classList.remove('shake', 'pop'); void wrap.offsetWidth; wrap.classList.add('shake');
   sfx.boing();
-  say(300, '다시 해볼까?', ...(hint ? [300, hint + '?'] : []));
+  await say(300, '다시 해볼까?', ...(hint ? [300, hint + '?'] : []));
+  return my === game.loop && onQuiz();
 }
 function fillAnswer(w) {
   $('#answer-img').src = w.image;
@@ -336,7 +380,7 @@ async function readAnswer(w, my) {
   $('#btn-next').classList.add('bounce');
 }
 async function correct() {
-  hush(); stopListening();
+  game.loop++; hush(); stopListening();
   const w = game.words[game.i];
   game.results[game.i] = true;
   fillAnswer(w);
@@ -351,7 +395,7 @@ async function correct() {
   if (my === game.i && !scr.hidden) readAnswer(w, my);
 }
 async function revealAnswer() {
-  hush();
+  game.loop++; hush(); stopListening();
   const w = game.words[game.i];
   game.results[game.i] = false;
   fillAnswer(w);
@@ -384,11 +428,11 @@ function finish() {
 
 /* quiz controls */
 $('#btn-mic').addEventListener('click', onMic);
-$('#btn-replay').addEventListener('click', () => { stopListening(); say('이게 뭘까?'); });
-$('#quiz-img-wrap').addEventListener('click', () => { if (!game.busy) say('이게 뭘까?'); });
+$('#btn-replay').addEventListener('click', () => pauseAndSay('이게 뭘까?'));
+$('#quiz-img-wrap').addEventListener('click', () => pauseAndSay('이게 뭘까?'));
 $('#btn-home').addEventListener('click', () => goHome());
 $('#btn-home2').addEventListener('click', () => goHome());
-$('#btn-parent-ok').addEventListener('click', () => { stopListening(); correct(); });
+$('#btn-parent-ok').addEventListener('click', () => correct());
 $('#btn-next').addEventListener('click', next);
 $('#btn-listen-again').addEventListener('click', () => {
   const w = game.words[game.i];
@@ -432,7 +476,7 @@ function renderSettings() {
     `버전 ${APP_VERSION}`,
   ].join(' · ');
 }
-function openSettings() { hush(); loadVoices(); renderSettings(); show('settings'); }
+function openSettings() { game.loop++; stopListening(); hush(); loadVoices(); renderSettings(); show('settings'); }
 $('#btn-close-settings').addEventListener('click', () => goHome(false));
 $('#set-cats').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -488,7 +532,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });
