@@ -252,14 +252,14 @@ function stars(el, spots) {
 }
 const STARS_CORRECT = [[80, 150, 56], [480, 190, 44], [1000, 160, 64], [920, 380, 36], [70, 620, 40], [500, 640, 52]];
 const STARS_SMALL = [[80, 170, 32], [1000, 180, 36], [500, 650, 30]];
-const STARS_DONE = [[150, 90, 90], [940, 80, 110], [260, 300, 56], [880, 300, 64], [90, 560, 48], [1010, 520, 52]];
+const STARS_DONE = [[150, 90, 90], [940, 80, 110], [56, 340, 48], [1070, 360, 52], [110, 620, 40], [1020, 620, 46]];
 
 /* ---------- home ---------- */
 function renderHome() {
   const cats = Object.keys(DATA.categories).filter((c) => settings.cats[c]);
   $('#cats').innerHTML = cats.map((c) =>
-    `<button class="cat" data-cat="${c}"><img src="${CAT_COVER[c]}" alt=""><span>${DATA.categories[c].ko}</span></button>`).join('');
-  $('#cats').style.gap = cats.length < 3 ? '80px' : '48px';
+    `<button class="cat" data-cat="${c}"><div class="art"><img src="${CAT_COVER[c]}" alt=""></div><span>${DATA.categories[c].ko}</span></button>`).join('');
+  $('#cats').style.gap = cats.length < 3 ? '72px' : '40px';
 }
 function goHome(talk = true) {
   cancelAutoNext(); game.loop++; hush(); stopListening();
@@ -573,7 +573,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });
