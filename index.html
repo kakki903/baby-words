@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>아기 단어 놀이</title>
+<meta name="description" content="그림을 보고 말하면서 배우는 아기 단어 놀이">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="단어 놀이">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" aria-live="polite">
+
+  <!-- 0. 처음 실행 · 마이크 권한 안내 (부모용) -->
+  <section class="screen" id="screen-permission" hidden>
+    <div class="perm-card">
+      <img class="perm-img" src="images/animals/rabbit.webp" alt="">
+      <h1>아이 목소리를 들으려면<br>마이크가 필요해요</h1>
+      <p class="perm-desc">다음에 Safari가 마이크 사용을 물어보면 "허용"을 눌러 주세요.<br>목소리는 녹음하거나 저장하지 않아요.</p>
+      <button class="btn-primary" id="btn-mic-on">
+        <svg viewBox="0 0 24 24" class="ico"><use href="#i-mic"/></svg>마이크 켜기
+      </button>
+      <p class="perm-status" id="perm-status"></p>
+      <button class="link" id="btn-show-a2hs">홈 화면에 추가하는 방법 보기</button>
+      <div class="perm-help" id="perm-a2hs" hidden>
+        Safari 주소창 옆 <b>공유 버튼</b>(□↑) → <b>홈 화면에 추가</b>를 누르면 앱처럼 열 수 있어요.<br>
+        <small>홈 화면 앱에서 음성 인식이 잘 안 되면 Safari에서 바로 열어 쓰세요.</small>
+      </div>
+      <button class="link small" id="btn-skip-perm">마이크 없이 먼저 둘러보기</button>
+    </div>
+  </section>
+
+  <!-- 1. 시작 · 카테고리 고르기 -->
+  <section class="screen" id="screen-home" hidden>
+    <h1 class="title">뭐랑 놀까?</h1>
+    <div class="cats" id="cats"></div>
+    <button class="lock" id="btn-lock" aria-label="부모 설정 (3초 길게 누르기)">
+      <svg viewBox="0 0 64 64" class="lock-ring"><circle cx="32" cy="32" r="29"/></svg>
+      <svg viewBox="0 0 24 24" class="ico"><use href="#i-lock"/></svg>
+    </button>
+  </section>
+
+  <!-- 2~5. 퀴즈 -->
+  <section class="screen" id="screen-quiz" hidden>
+    <button class="round-btn tl" id="btn-home" aria-label="처음으로"><svg viewBox="0 0 24 24" class="ico"><use href="#i-home"/></svg></button>
+    <div class="progress" id="progress"></div>
+    <button class="round-btn tr" id="btn-replay" aria-label="다시 듣기"><svg viewBox="0 0 24 24" class="ico"><use href="#i-speaker"/></svg></button>
+
+    <div class="quiz-title" id="quiz-title"></div>
+    <div class="quiz-img-wrap" id="quiz-img-wrap">
+      <img class="quiz-img" id="quiz-img" alt="">
+    </div>
+    <div class="syllables" id="syllables" aria-label="글자 수 힌트"></div>
+
+    <button class="mic" id="btn-mic" aria-label="말하기">
+      <span class="wave w1"></span><span class="wave w2"></span><span class="wave w3"></span>
+      <span class="mic-core"><svg viewBox="0 0 24 24" class="ico"><use href="#i-mic"/></svg></span>
+    </button>
+    <div class="listening-label" id="listening-label">듣고 있어요…</div>
+    <div class="heard" id="heard"></div>
+    <button class="parent-ok" id="btn-parent-ok">맞았어요 (부모)</button>
+  </section>
+
+  <!-- 4. 정답 / 정답 알려주기 -->
+  <section class="screen" id="screen-answer" hidden>
+    <button class="round-btn tl" id="btn-home2" aria-label="처음으로"><svg viewBox="0 0 24 24" class="ico"><use href="#i-home"/></svg></button>
+    <div class="progress" id="progress2"></div>
+    <div class="answer-title" id="answer-title">딩동댕!</div>
+    <div class="answer-img-wrap"><img class="answer-img" id="answer-img" alt=""></div>
+    <div class="answer-word">
+      <div class="ko" id="answer-ko"></div>
+      <div class="en" id="answer-en"></div>
+      <button class="listen-again" id="btn-listen-again"><svg viewBox="0 0 24 24" class="ico"><use href="#i-speaker"/></svg>다시 듣기</button>
+    </div>
+    <button class="next" id="btn-next" aria-label="다음"><svg viewBox="0 0 24 24" class="ico"><use href="#i-arrow"/></svg></button>
+    <div class="stars" id="stars"></div>
+  </section>
+
+  <!-- 7. 다 했어요 -->
+  <section class="screen" id="screen-done" hidden>
+    <div class="stars" id="stars-done"></div>
+    <h1 class="done-title">다 했어요!</h1>
+    <div class="stickers" id="stickers"></div>
+    <div class="done-btns">
+      <button class="big-btn again" id="btn-again" aria-label="한 번 더"><svg viewBox="0 0 24 24" class="ico"><use href="#i-again"/></svg></button>
+      <button class="big-btn gohome" id="btn-done-home" aria-label="처음으로"><svg viewBox="0 0 24 24" class="ico"><use href="#i-home"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 6. 부모 설정 -->
+  <section class="screen parent" id="screen-settings" hidden>
+    <h1 class="settings-title">부모 설정</h1>
+    <button class="close" id="btn-close-settings" aria-label="닫기"><svg viewBox="0 0 24 24" class="ico"><use href="#i-close"/></svg></button>
+    <div class="settings">
+      <div class="row">
+        <div><div class="label">카테고리</div><div class="sub">아이에게 보여줄 놀이</div></div>
+        <div class="chips" id="set-cats"></div>
+      </div>
+      <div class="row">
+        <div><div class="label">정답 판정</div><div class="sub">아기 발음이면 너그럽게를 추천해요</div></div>
+        <div class="seg" id="set-match" data-key="match">
+          <button data-v="lenient">너그럽게</button><button data-v="normal">보통</button><button data-v="strict">정확하게</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="label">영어 단어도 읽어주기</div></div>
+        <button class="toggle" id="set-en" role="switch"><span></span></button>
+      </div>
+      <div class="row">
+        <div><div class="label">읽어주는 속도</div></div>
+        <div class="seg" id="set-rate" data-key="rate">
+          <button data-v="slow">천천히</button><button data-v="normal">보통</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="label">한 번에 문제 수</div><div class="sub">카테고리 단어 중에서 랜덤으로 골라요</div></div>
+        <div class="seg" id="set-count" data-key="count">
+          <button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="label">마이크 확인</div><div class="sub" id="mic-test-out">소리가 잘 들리는지 테스트</div></div>
+        <button class="btn-sec" id="btn-mic-test">테스트하기</button>
+      </div>
+      <div class="row info">
+        <div class="sub" id="support-info"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="rotate-hint" hidden>iPad를 가로로 돌려 주세요</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></g></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC83D" stroke="#E0A400" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+</svg>
+
+<script src="app.js"></script>
+</body>
+</html>

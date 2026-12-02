@@ -1,0 +1,508 @@
+/* 아기 단어 놀이 — iPad PWA */
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+const stage = $('#stage');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------- layout: scale the 1180×820 design stage ---------- */
+function fit() {
+  const s = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  stage.style.transformOrigin = 'center center';
+  stage.style.left = '50%';
+  stage.style.top = '50%';
+  stage.style.marginLeft = '0';
+  stage.style.position = 'absolute';
+  $('#rotate-hint').hidden = window.innerWidth >= window.innerHeight;
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+fit();
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('bw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('bw.' + k, JSON.stringify(v)); } catch {} },
+};
+const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true }, match: 'lenient', en: true, rate: 'normal', count: 3 };
+const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats || {});
+const saveSettings = () => store.set('settings', settings);
+
+/* ---------- data ---------- */
+let DATA = null;
+const CAT_COVER = { animals: 'images/animals/dog.webp', fruits: 'images/fruits/apple.webp', vehicles: 'images/vehicles/car.webp' };
+
+/* ---------- sound effects (Web Audio) ---------- */
+let actx = null;
+function audio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(freq, at, dur, { type = 'sine', gain = 0.25, to = null } = {}) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + at;
+  const o = a.createOscillator(); const g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+const sfx = {
+  ding() { tone(1320, 0, 0.25, { gain: 0.18 }); },
+  dingdongdaeng() { tone(784, 0, 0.35); tone(659, 0.28, 0.35); tone(1047, 0.56, 0.7, { gain: 0.3 }); },
+  boing() { tone(520, 0, 0.35, { to: 300, gain: 0.15, type: 'triangle' }); },
+  clap(len = 1.2) {
+    const a = audio(); if (!a) return;
+    for (let i = 0; i < 18; i++) {
+      const at = Math.random() * len;
+      const buf = a.createBuffer(1, a.sampleRate * 0.06, a.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+      const src = a.createBufferSource(); src.buffer = buf;
+      const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 1500;
+      const g = a.createGain(); g.gain.value = 0.35;
+      src.connect(f).connect(g).connect(a.destination);
+      src.start(a.currentTime + 0.7 + at);
+    }
+  },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.3)); tone(1047, 0.6, 0.8, { gain: 0.3 }); },
+};
+
+/* ---------- text to speech ---------- */
+const synth = window.speechSynthesis;
+let voices = [];
+function loadVoices() { voices = synth ? synth.getVoices() : []; }
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+function pickVoice(lang) {
+  const base = lang.slice(0, 2);
+  const list = voices.filter((v) => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(base));
+  return list.find((v) => v.lang.replace('_', '-') === lang && /premium|enhanced|yuna|siri/i.test(v.name))
+    || list.find((v) => v.lang.replace('_', '-') === lang) || list[0] || null;
+}
+let speakToken = 0;
+function speak(text, lang = 'ko-KR') {
+  return new Promise((resolve) => {
+    if (!synth || !text) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    const v = pickVoice(lang); if (v) u.voice = v;
+    u.rate = settings.rate === 'slow' ? 0.75 : 0.95;
+    u.pitch = 1.1;
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    u.onend = finish; u.onerror = finish;
+    setTimeout(finish, 1500 + text.length * 450); // iOS sometimes never fires onend
+    synth.speak(u);
+  });
+}
+async function say(...parts) {
+  const my = ++speakToken;
+  if (synth) synth.cancel();
+  for (const p of parts) {
+    if (my !== speakToken) return;
+    if (typeof p === 'number') { await sleep(p); continue; }
+    if (Array.isArray(p)) await speak(p[0], p[1]); else await speak(p);
+  }
+}
+function hush() { speakToken++; if (synth) synth.cancel(); }
+
+/* ---------- Korean matching ---------- */
+const norm = (s) => (s || '').toLowerCase().normalize('NFC').replace(/[^0-9a-z가-힣]/g, '');
+const syllables = (s) => [...(s || '').replace(/\s/g, '')];
+function jamo(s) {
+  const out = [];
+  for (const ch of s) {
+    const c = ch.charCodeAt(0) - 0xac00;
+    if (c >= 0 && c < 11172) {
+      out.push('c' + Math.floor(c / 588), 'v' + Math.floor((c % 588) / 28));
+      if (c % 28) out.push('j' + (c % 28));
+    } else out.push(ch);
+  }
+  return out;
+}
+function edit(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function matchOne(heard, target, mode) {
+  const a = norm(heard), t = norm(target);
+  if (!a || !t) return false;
+  if (a === t) return true;
+  if (mode === 'strict') return a.startsWith(t) && a.length - t.length <= 2; // "사과야", "곰이요"
+  if (a.includes(t)) return true;
+  const tj = jamo(t);
+  const allowed = mode === 'lenient' ? Math.max(1, Math.round(tj.length * 0.4)) : Math.round(tj.length * 0.25);
+  const chars = [...a], L = [...t].length;
+  for (let len = Math.max(1, L - 1); len <= L + 1; len++) {
+    for (let i = 0; i + len <= chars.length; i++) {
+      if (edit(jamo(chars.slice(i, i + len).join('')), tj) <= allowed) return true;
+    }
+  }
+  // 너그럽게: 첫 글자만 맞아도 정답 (예: "강" / "강아" → 강아지)
+  if (mode === 'lenient' && L >= 2 && chars[0] === [...t][0] && chars.length <= L) return true;
+  return false;
+}
+function isCorrect(alts, word) {
+  const targets = [word.ko, ...(word.aliases || []), word.en];
+  return alts.some((h) => targets.some((t) => matchOne(h, t, settings.match)));
+}
+
+/* ---------- speech recognition ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+function listen(word, { silenceMs = 5000, maxMs = 9000 } = {}) {
+  return new Promise((resolve) => {
+    if (!SR) return resolve({ alts: [], error: 'unsupported' });
+    const rec = new SR();
+    activeRec = rec;
+    rec.lang = 'ko-KR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 5;
+    const alts = new Set();
+    let error = null, done = false, gotSound = false;
+    const finish = (matched) => {
+      if (done) return; done = true;
+      clearTimeout(t1); clearTimeout(t2);
+      activeRec = null;
+      try { rec.abort(); } catch {}
+      resolve({ alts: [...alts], error, matched: !!matched });
+    };
+    rec.onresult = (e) => {
+      gotSound = true;
+      for (let i = 0; i < e.results.length; i++) for (let j = 0; j < e.results[i].length; j++) {
+        const tr = e.results[i][j].transcript; if (tr && tr.trim()) alts.add(tr.trim());
+      }
+      if (word && isCorrect([...alts], word)) finish(true);
+    };
+    rec.onspeechstart = () => { gotSound = true; };
+    rec.onerror = (e) => { error = e.error; };
+    rec.onend = () => finish(word && isCorrect([...alts], word));
+    const t1 = setTimeout(() => { if (!gotSound) { error = error || 'no-speech'; finish(false); } }, silenceMs);
+    const t2 = setTimeout(() => { try { rec.stop(); } catch {} setTimeout(() => finish(word && isCorrect([...alts], word)), 1200); }, maxMs);
+    try { rec.start(); } catch (err) { error = 'start-failed'; finish(false); }
+  });
+}
+function stopListening() { if (activeRec) { try { activeRec.stop(); } catch {} } }
+
+/* ---------- screens ---------- */
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + id; });
+}
+function stars(el, spots) {
+  el.innerHTML = spots.map(([x, y, s], i) =>
+    `<svg style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-delay:${i * 0.07}s"><use href="#i-star"/></svg>`).join('');
+}
+const STARS_CORRECT = [[80, 150, 56], [480, 190, 44], [1000, 160, 64], [920, 380, 36], [70, 620, 40], [500, 640, 52]];
+const STARS_SMALL = [[80, 170, 32], [1000, 180, 36], [500, 650, 30]];
+const STARS_DONE = [[150, 90, 90], [940, 80, 110], [260, 300, 56], [880, 300, 64], [90, 560, 48], [1010, 520, 52]];
+
+/* ---------- home ---------- */
+function renderHome() {
+  const cats = Object.keys(DATA.categories).filter((c) => settings.cats[c]);
+  $('#cats').innerHTML = cats.map((c) =>
+    `<button class="cat" data-cat="${c}"><img src="${CAT_COVER[c]}" alt=""><span>${DATA.categories[c].ko}</span></button>`).join('');
+  $('#cats').style.gap = cats.length < 3 ? '80px' : '48px';
+}
+function goHome(talk = true) {
+  hush(); stopListening();
+  renderHome(); show('home');
+  if (talk) say('뭐랑 놀까?');
+}
+$('#cats').addEventListener('click', (e) => {
+  const b = e.target.closest('.cat'); if (!b) return;
+  audio();
+  startRound(b.dataset.cat);
+});
+
+/* ---------- round ---------- */
+const game = { cat: null, words: [], i: 0, attempts: 0, results: [], busy: false };
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickWords(cat) {
+  const all = DATA.words.filter((w) => w.category === cat);
+  const n = Math.min(Number(settings.count) || 3, all.length);
+  const last = new Set(store.get('last.' + cat, []));
+  const fresh = shuffle(all.filter((w) => !last.has(w.id)));
+  const old = shuffle(all.filter((w) => last.has(w.id)));
+  return shuffle([...fresh, ...old].slice(0, n));
+}
+function startRound(cat) {
+  game.cat = cat;
+  game.words = pickWords(cat);
+  store.set('last.' + cat, game.words.map((w) => w.id));
+  game.words.forEach((w) => { const im = new Image(); im.src = w.image; });
+  game.i = 0; game.results = [];
+  showQuestion();
+}
+function renderProgress(el) {
+  el.classList.toggle('many', game.words.length > 5);
+  el.innerHTML = game.words.map((_, k) =>
+    `<i class="${k < game.i || (k === game.i && game.results[k] != null) ? 'done' : ''} ${k === game.i ? 'now' : ''}"></i>`).join('');
+}
+function renderSyllables(word, reveal = 0) {
+  const syl = syllables(word.ko);
+  $('#syllables').innerHTML = syl.map((ch, k) =>
+    k < reveal ? `<b class="reveal">${ch}</b>` : '<b></b>').join('');
+}
+function setListening(on) {
+  $('#btn-mic').classList.toggle('listening', on);
+  $('#screen-quiz').classList.toggle('listening', on);
+}
+function showQuestion() {
+  const w = game.words[game.i];
+  game.attempts = 0; game.busy = false;
+  show('quiz');
+  setListening(false);
+  $('#quiz-title').textContent = '';
+  $('#heard').textContent = SR ? '' : '이 브라우저는 음성 인식을 지원하지 않아요. 아이가 말하면 "맞았어요"를 눌러 주세요.';
+  const img = $('#quiz-img'); img.src = w.image; img.alt = '';
+  const wrap = $('#quiz-img-wrap'); wrap.classList.remove('pop', 'shake'); void wrap.offsetWidth; wrap.classList.add('pop');
+  renderSyllables(w, 0);
+  renderProgress($('#progress'));
+  $('#btn-mic').disabled = false;
+  say(400, '이게 뭘까?');
+}
+async function onMic() {
+  if (game.busy) { stopListening(); return; }
+  const w = game.words[game.i];
+  hush(); audio();
+  game.busy = true;
+  setListening(true);
+  sfx.ding();
+  await sleep(250);
+  const r = await listen(w);
+  setListening(false);
+  game.busy = false;
+  if (game.words[game.i] !== w || $('#screen-quiz').hidden) return; // left the screen meanwhile
+  if (r.alts.length) $('#heard').textContent = '들린 말: ' + r.alts.slice(0, 3).join(', ');
+  if (r.matched || isCorrect(r.alts, w)) return correct();
+  if (!r.alts.length) {
+    if (r.error === 'not-allowed' || r.error === 'service-not-allowed') {
+      $('#heard').textContent = '마이크나 음성 인식이 허용되지 않았어요. 설정 > 앱 > Safari > 마이크를 확인해 주세요.';
+    } else if (r.error === 'unsupported') {
+      $('#heard').textContent = '이 화면에서는 음성 인식을 쓸 수 없어요. Safari에서 열어 보세요.';
+    } else if (r.error && r.error !== 'no-speech' && r.error !== 'aborted') {
+      $('#heard').textContent = '음성 인식 오류: ' + r.error;
+    }
+    return say('말해볼까?');
+  }
+  wrong();
+}
+function wrong() {
+  const w = game.words[game.i];
+  game.attempts++;
+  if (game.attempts >= 3) return revealAnswer();
+  const syl = syllables(w.ko);
+  const reveal = syl.length === 1 ? (game.attempts >= 2 ? 1 : 0) : Math.min(game.attempts, syl.length - 1);
+  renderSyllables(w, reveal);
+  const hint = syl.slice(0, reveal).join('');
+  const t = $('#quiz-title'); t.textContent = ''; void t.offsetWidth; t.textContent = hint ? hint + '…?' : '다시 해볼까?';
+  const wrap = $('#quiz-img-wrap'); wrap.classList.remove('shake', 'pop'); void wrap.offsetWidth; wrap.classList.add('shake');
+  sfx.boing();
+  say(300, '다시 해볼까?', ...(hint ? [300, hint + '?'] : []));
+}
+function fillAnswer(w) {
+  $('#answer-img').src = w.image;
+  const ko = $('#answer-ko'), en = $('#answer-en');
+  ko.textContent = w.ko; en.textContent = w.en;
+  ko.classList.toggle('long', syllables(w.ko).length >= 4);
+  en.classList.toggle('long', w.en.length >= 9);
+  ko.classList.remove('show'); en.classList.remove('show');
+  $('#btn-next').classList.remove('bounce');
+}
+async function readAnswer(w, my) {
+  const ko = $('#answer-ko'), en = $('#answer-en');
+  ko.classList.add('show');
+  await say(w.ko + '!');
+  if (my !== game.i || $('#screen-answer').hidden) return;
+  en.classList.add('show');
+  if (settings.en) await say([w.en + '!', 'en-US']);
+  $('#btn-next').classList.add('bounce');
+}
+async function correct() {
+  hush(); stopListening();
+  const w = game.words[game.i];
+  game.results[game.i] = true;
+  fillAnswer(w);
+  const scr = $('#screen-answer'); scr.classList.remove('reveal');
+  $('#answer-title').textContent = '딩동댕!';
+  renderProgress($('#progress2'));
+  show('answer');
+  stars($('#stars'), STARS_CORRECT);
+  sfx.dingdongdaeng(); sfx.clap(1.0);
+  const my = game.i;
+  await sleep(1300);
+  if (my === game.i && !scr.hidden) readAnswer(w, my);
+}
+async function revealAnswer() {
+  hush();
+  const w = game.words[game.i];
+  game.results[game.i] = false;
+  fillAnswer(w);
+  const scr = $('#screen-answer'); scr.classList.add('reveal');
+  $('#answer-title').textContent = '';
+  renderProgress($('#progress2'));
+  show('answer');
+  stars($('#stars'), STARS_SMALL);
+  const my = game.i;
+  await sleep(500);
+  if (my === game.i && !scr.hidden) readAnswer(w, my);
+}
+function next() {
+  hush();
+  game.i++;
+  if (game.i < game.words.length) showQuestion(); else finish();
+}
+function finish() {
+  show('done');
+  stars($('#stars-done'), STARS_DONE);
+  const got = game.words.filter((_, k) => game.results[k]);
+  const list = got.length ? got : game.words;
+  const st = $('#stickers');
+  st.classList.toggle('many', list.length > 5);
+  st.innerHTML = list.map((w, k) =>
+    `<button class="sticker" data-k="${game.words.indexOf(w)}" style="animation-delay:${0.3 + k * 0.15}s"><img src="${w.image}" alt=""></button>`).join('');
+  sfx.fanfare(); sfx.clap(1.4);
+  say(900, '다 했어요!', 200, '잘했어요!');
+}
+
+/* quiz controls */
+$('#btn-mic').addEventListener('click', onMic);
+$('#btn-replay').addEventListener('click', () => { stopListening(); say('이게 뭘까?'); });
+$('#quiz-img-wrap').addEventListener('click', () => { if (!game.busy) say('이게 뭘까?'); });
+$('#btn-home').addEventListener('click', () => goHome());
+$('#btn-home2').addEventListener('click', () => goHome());
+$('#btn-parent-ok').addEventListener('click', () => { stopListening(); correct(); });
+$('#btn-next').addEventListener('click', next);
+$('#btn-listen-again').addEventListener('click', () => {
+  const w = game.words[game.i];
+  say(w.ko + '!', ...(settings.en ? [[w.en + '!', 'en-US']] : []));
+});
+$('#btn-again').addEventListener('click', () => startRound(game.cat));
+$('#btn-done-home').addEventListener('click', () => goHome());
+$('#stickers').addEventListener('click', (e) => {
+  const b = e.target.closest('.sticker'); if (!b) return;
+  const w = game.words[+b.dataset.k];
+  say(w.ko + '!', ...(settings.en ? [[w.en + '!', 'en-US']] : []));
+});
+
+/* ---------- parent lock: 3-second long press ---------- */
+(function lock() {
+  const btn = $('#btn-lock'); let t = null;
+  const cancel = () => { clearTimeout(t); t = null; btn.classList.remove('holding'); };
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); btn.classList.add('holding');
+    t = setTimeout(() => { cancel(); openSettings(); }, 3000);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, cancel));
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  $('#set-cats').innerHTML = Object.keys(DATA.categories).map((c) =>
+    `<button class="chip ${settings.cats[c] ? 'on' : ''}" data-c="${c}">${settings.cats[c] ? '✓ ' : ''}${DATA.categories[c].ko}</button>`).join('');
+  document.querySelectorAll('.seg').forEach((seg) => {
+    const v = String(settings[seg.dataset.key]);
+    seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  });
+  $('#set-en').classList.toggle('on', !!settings.en);
+  $('#set-en').setAttribute('aria-checked', String(!!settings.en));
+  const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  $('#support-info').textContent = [
+    SR ? '음성 인식: 사용 가능' : '음성 인식: 이 화면에서는 지원 안 됨',
+    synth ? `읽어주기: 사용 가능 (한국어 목소리 ${pickVoice('ko-KR') ? '있음' : '없음'})` : '읽어주기: 지원 안 됨',
+    standalone ? '홈 화면 앱으로 실행 중' : 'Safari에서 실행 중',
+    `버전 ${APP_VERSION}`,
+  ].join(' · ');
+}
+function openSettings() { hush(); loadVoices(); renderSettings(); show('settings'); }
+$('#btn-close-settings').addEventListener('click', () => goHome(false));
+$('#set-cats').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = b.dataset.c;
+  const onCount = Object.values(settings.cats).filter(Boolean).length;
+  if (settings.cats[c] && onCount <= 1) return; // keep at least one
+  settings.cats[c] = !settings.cats[c]; saveSettings(); renderSettings();
+});
+document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = seg.dataset.key;
+  settings[k] = k === 'count' ? Number(b.dataset.v) : b.dataset.v;
+  saveSettings(); renderSettings();
+  if (k === 'rate') say('강아지!');
+}));
+$('#set-en').addEventListener('click', () => { settings.en = !settings.en; saveSettings(); renderSettings(); });
+$('#btn-mic-test').addEventListener('click', async () => {
+  const btn = $('#btn-mic-test'), out = $('#mic-test-out');
+  if (btn.classList.contains('on')) { stopListening(); return; }
+  hush();
+  btn.classList.add('on'); btn.textContent = '듣는 중… (말해 보세요)';
+  out.textContent = '"사과"라고 말해 보세요';
+  const r = await listen(null, { silenceMs: 6000, maxMs: 8000 });
+  btn.classList.remove('on'); btn.textContent = '테스트하기';
+  if (r.alts.length) out.textContent = '들린 말: ' + r.alts.slice(0, 4).join(', ');
+  else out.textContent = r.error === 'unsupported' ? '이 화면에서는 음성 인식을 지원하지 않아요. Safari에서 열어 보세요.'
+    : r.error === 'not-allowed' || r.error === 'service-not-allowed' ? '마이크 권한이 꺼져 있어요. 설정 > 앱 > Safari > 마이크를 확인해 주세요.'
+    : '아무 소리도 못 들었어요' + (r.error && r.error !== 'no-speech' ? ` (${r.error})` : '');
+});
+
+/* ---------- first run: mic permission ---------- */
+$('#btn-show-a2hs').addEventListener('click', () => { $('#perm-a2hs').hidden = !$('#perm-a2hs').hidden; });
+$('#btn-skip-perm').addEventListener('click', () => { audio(); store.set('perm', 'skipped'); goHome(); });
+$('#btn-mic-on').addEventListener('click', async () => {
+  audio();
+  const status = $('#perm-status');
+  status.textContent = '';
+  if (!window.isSecureContext) { status.textContent = 'https 주소에서 열어야 마이크를 쓸 수 있어요.'; return; }
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+    }
+    if (!SR) {
+      status.textContent = '마이크는 허용됐지만 이 화면에서는 음성 인식이 안 돼요. 부모님이 "맞았어요"로 진행할 수 있어요.';
+      store.set('perm', 'granted');
+      await sleep(2500);
+    } else store.set('perm', 'granted');
+    goHome();
+  } catch (err) {
+    status.textContent = '마이크가 허용되지 않았어요. iPad 설정 > 앱 > Safari > 마이크에서 "허용"으로 바꾼 뒤 다시 눌러 주세요.';
+  }
+});
+
+/* ---------- boot ---------- */
+const APP_VERSION = '1.0.0';
+(async function boot() {
+  try {
+    const res = await fetch('words.json', { cache: 'no-cache' });
+    DATA = await res.json();
+  } catch {
+    document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;top:20px;left:20px;font-family:sans-serif">단어 데이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>');
+    return;
+  }
+  if (!['granted', 'skipped'].includes(store.get('perm', null))) show('permission');
+  else { renderHome(); show('home'); }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+
+// test hooks (used by automated checks)
+window.__bw = { matchOne, isCorrect, jamo, syllables, settings, game, pickWords };
