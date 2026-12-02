@@ -25,9 +25,10 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bw.' + k, JSON.stringify(v)); } catch {} },
 };
-const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true }, match: 'lenient', en: true, rate: 'normal', count: 3, advance: 4 };
+const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4 };
 const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
 settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats || {});
+if (![5, 10].includes(Number(settings.count))) settings.count = 5; // 3 was removed
 const saveSettings = () => store.set('settings', settings);
 
 /* ---------- data ---------- */
@@ -83,11 +84,29 @@ const synth = window.speechSynthesis;
 let voices = [];
 function loadVoices() { voices = synth ? synth.getVoices() : []; }
 if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+// novelty / robotic voices that ship with Apple devices: never use them for a child
+const BAD_VOICE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+const GOOD_VOICE = { 'en': ['samantha', 'ava', 'allison', 'susan', 'nicky', 'zoe', 'joelle', 'evan', 'nathan', 'tom', 'aaron'], 'ko': ['yuna', 'sora', 'minsu', 'jian', 'suhyun'] };
+function voiceScore(v, lang) {
+  const vl = (v.lang || '').replace('_', '-');
+  const name = (v.name || '').toLowerCase();
+  let sc = 0;
+  if (vl === lang) sc += 50;
+  if (/premium/.test(name) || /premium/.test(v.voiceURI || '')) sc += 30;
+  else if (/enhanced/.test(name) || /enhanced/.test(v.voiceURI || '')) sc += 20;
+  const prefs = GOOD_VOICE[lang.slice(0, 2)] || [];
+  const k = prefs.findIndex((p) => name.includes(p));
+  if (k >= 0) sc += 20 - k;
+  if (v.localService) sc += 2;
+  return sc;
+}
+const voiceCache = {};
 function pickVoice(lang) {
+  if (voiceCache[lang] && voices.includes(voiceCache[lang])) return voiceCache[lang];
   const base = lang.slice(0, 2);
-  const list = voices.filter((v) => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(base));
-  return list.find((v) => v.lang.replace('_', '-') === lang && /premium|enhanced|yuna|siri/i.test(v.name))
-    || list.find((v) => v.lang.replace('_', '-') === lang) || list[0] || null;
+  const list = voices.filter((v) => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(base) && !BAD_VOICE.test(v.name || ''));
+  list.sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang));
+  return (voiceCache[lang] = list[0] || null);
 }
 let speakToken = 0;
 function speak(text, lang = 'ko-KR') {
@@ -96,8 +115,10 @@ function speak(text, lang = 'ko-KR') {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     const v = pickVoice(lang); if (v) u.voice = v;
-    u.rate = settings.rate === 'slow' ? 0.75 : 0.95;
-    u.pitch = 1.1;
+    const en = lang.startsWith('en');
+    // English is a second language for the child: slower and at natural pitch so each sound is clear
+    u.rate = en ? (settings.rate === 'slow' ? 0.6 : 0.72) : (settings.rate === 'slow' ? 0.75 : 0.95);
+    u.pitch = en ? 1.0 : 1.1;
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
     u.onend = finish; u.onerror = finish;
@@ -256,7 +277,7 @@ const game = { cat: null, words: [], i: 0, attempts: 0, results: [], busy: false
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pickWords(cat) {
   const all = DATA.words.filter((w) => w.category === cat);
-  const n = Math.min(Number(settings.count) || 3, all.length);
+  const n = Math.min(Number(settings.count) || 5, all.length);
   const last = new Set(store.get('last.' + cat, []));
   const fresh = shuffle(all.filter((w) => !last.has(w.id)));
   const old = shuffle(all.filter((w) => last.has(w.id)));
@@ -491,7 +512,7 @@ function renderSettings() {
   const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   $('#support-info').textContent = [
     SR ? '음성 인식: 사용 가능' : '음성 인식: 이 화면에서는 지원 안 됨',
-    synth ? `읽어주기: 사용 가능 (한국어 목소리 ${pickVoice('ko-KR') ? '있음' : '없음'})` : '읽어주기: 지원 안 됨',
+    synth ? `읽어주기: 한국어 ${pickVoice('ko-KR')?.name || '없음'}, 영어 ${pickVoice('en-US')?.name || '없음'}` : '읽어주기: 지원 안 됨',
     standalone ? '홈 화면 앱으로 실행 중' : 'Safari에서 실행 중',
     `버전 ${APP_VERSION}`,
   ].join(' · ');
@@ -510,7 +531,7 @@ document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click',
   const k = seg.dataset.key;
   settings[k] = (k === 'count' || k === 'advance') ? Number(b.dataset.v) : b.dataset.v;
   saveSettings(); renderSettings();
-  if (k === 'rate') say('강아지!');
+  if (k === 'rate') say('강아지!', ['dog!', 'en-US']);
 }));
 $('#set-en').addEventListener('click', () => { settings.en = !settings.en; saveSettings(); renderSettings(); });
 $('#btn-mic-test').addEventListener('click', async () => {
@@ -552,7 +573,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });
