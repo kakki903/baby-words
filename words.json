@@ -1,7 +1,7 @@
 {
  "version": 1,
  "stage": "beta",
- "roundSize": 3,
+ "roundSize": 5,
  "categories": {
   "animals": {
    "ko": "동물",
@@ -127,6 +127,217 @@
    "imageHiRes": "images/animals/panda.png"
   },
   {
+   "id": "animals/zebra",
+   "category": "animals",
+   "ko": "얼룩말",
+   "en": "zebra",
+   "aliases": [],
+   "image": "images/animals/zebra.webp",
+   "imageHiRes": "images/animals/zebra.png"
+  },
+  {
+   "id": "animals/hippo",
+   "category": "animals",
+   "ko": "하마",
+   "en": "hippo",
+   "aliases": [
+    "hippopotamus"
+   ],
+   "image": "images/animals/hippo.webp",
+   "imageHiRes": "images/animals/hippo.png"
+  },
+  {
+   "id": "animals/rhino",
+   "category": "animals",
+   "ko": "코뿔소",
+   "en": "rhino",
+   "aliases": [
+    "rhinoceros"
+   ],
+   "image": "images/animals/rhino.webp",
+   "imageHiRes": "images/animals/rhino.png"
+  },
+  {
+   "id": "animals/koala",
+   "category": "animals",
+   "ko": "코알라",
+   "en": "koala",
+   "aliases": [],
+   "image": "images/animals/koala.webp",
+   "imageHiRes": "images/animals/koala.png"
+  },
+  {
+   "id": "animals/kangaroo",
+   "category": "animals",
+   "ko": "캥거루",
+   "en": "kangaroo",
+   "aliases": [],
+   "image": "images/animals/kangaroo.webp",
+   "imageHiRes": "images/animals/kangaroo.png"
+  },
+  {
+   "id": "animals/fox",
+   "category": "animals",
+   "ko": "여우",
+   "en": "fox",
+   "aliases": [],
+   "image": "images/animals/fox.webp",
+   "imageHiRes": "images/animals/fox.png"
+  },
+  {
+   "id": "animals/deer",
+   "category": "animals",
+   "ko": "사슴",
+   "en": "deer",
+   "aliases": [],
+   "image": "images/animals/deer.webp",
+   "imageHiRes": "images/animals/deer.png"
+  },
+  {
+   "id": "animals/horse",
+   "category": "animals",
+   "ko": "말",
+   "en": "horse",
+   "aliases": [
+    "히히힝"
+   ],
+   "image": "images/animals/horse.webp",
+   "imageHiRes": "images/animals/horse.png"
+  },
+  {
+   "id": "animals/cow",
+   "category": "animals",
+   "ko": "소",
+   "en": "cow",
+   "aliases": [
+    "젖소",
+    "음매"
+   ],
+   "image": "images/animals/cow.webp",
+   "imageHiRes": "images/animals/cow.png"
+  },
+  {
+   "id": "animals/pig",
+   "category": "animals",
+   "ko": "돼지",
+   "en": "pig",
+   "aliases": [
+    "꿀꿀이",
+    "꿀꿀"
+   ],
+   "image": "images/animals/pig.webp",
+   "imageHiRes": "images/animals/pig.png"
+  },
+  {
+   "id": "animals/sheep",
+   "category": "animals",
+   "ko": "양",
+   "en": "sheep",
+   "aliases": [
+    "메에"
+   ],
+   "image": "images/animals/sheep.webp",
+   "imageHiRes": "images/animals/sheep.png"
+  },
+  {
+   "id": "animals/chicken",
+   "category": "animals",
+   "ko": "닭",
+   "en": "chicken",
+   "aliases": [
+    "꼬꼬",
+    "꼬끼오",
+    "암탉",
+    "수탉"
+   ],
+   "image": "images/animals/chicken.webp",
+   "imageHiRes": "images/animals/chicken.png"
+  },
+  {
+   "id": "animals/chick",
+   "category": "animals",
+   "ko": "병아리",
+   "en": "chick",
+   "aliases": [
+    "삐약이"
+   ],
+   "image": "images/animals/chick.webp",
+   "imageHiRes": "images/animals/chick.png"
+  },
+  {
+   "id": "animals/duck",
+   "category": "animals",
+   "ko": "오리",
+   "en": "duck",
+   "aliases": [
+    "꽥꽥"
+   ],
+   "image": "images/animals/duck.webp",
+   "imageHiRes": "images/animals/duck.png"
+  },
+  {
+   "id": "animals/penguin",
+   "category": "animals",
+   "ko": "펭귄",
+   "en": "penguin",
+   "aliases": [
+    "펭귄이"
+   ],
+   "image": "images/animals/penguin.webp",
+   "imageHiRes": "images/animals/penguin.png"
+  },
+  {
+   "id": "animals/owl",
+   "category": "animals",
+   "ko": "부엉이",
+   "en": "owl",
+   "aliases": [
+    "올빼미"
+   ],
+   "image": "images/animals/owl.webp",
+   "imageHiRes": "images/animals/owl.png"
+  },
+  {
+   "id": "animals/frog",
+   "category": "animals",
+   "ko": "개구리",
+   "en": "frog",
+   "aliases": [
+    "개굴개굴"
+   ],
+   "image": "images/animals/frog.webp",
+   "imageHiRes": "images/animals/frog.png"
+  },
+  {
+   "id": "animals/turtle",
+   "category": "animals",
+   "ko": "거북이",
+   "en": "turtle",
+   "aliases": [
+    "거북"
+   ],
+   "image": "images/animals/turtle.webp",
+   "imageHiRes": "images/animals/turtle.png"
+  },
+  {
+   "id": "animals/whale",
+   "category": "animals",
+   "ko": "고래",
+   "en": "whale",
+   "aliases": [],
+   "image": "images/animals/whale.webp",
+   "imageHiRes": "images/animals/whale.png"
+  },
+  {
+   "id": "animals/dolphin",
+   "category": "animals",
+   "ko": "돌고래",
+   "en": "dolphin",
+   "aliases": [],
+   "image": "images/animals/dolphin.webp",
+   "imageHiRes": "images/animals/dolphin.png"
+  },
+  {
    "id": "fruits/apple",
    "category": "fruits",
    "ko": "사과",
@@ -231,6 +442,200 @@
    ],
    "image": "images/fruits/korean_melon.webp",
    "imageHiRes": "images/fruits/korean_melon.png"
+  },
+  {
+   "id": "fruits/lemon",
+   "category": "fruits",
+   "ko": "레몬",
+   "en": "lemon",
+   "aliases": [],
+   "image": "images/fruits/lemon.webp",
+   "imageHiRes": "images/fruits/lemon.png"
+  },
+  {
+   "id": "fruits/kiwi",
+   "category": "fruits",
+   "ko": "키위",
+   "en": "kiwi",
+   "aliases": [],
+   "image": "images/fruits/kiwi.webp",
+   "imageHiRes": "images/fruits/kiwi.png"
+  },
+  {
+   "id": "fruits/mango",
+   "category": "fruits",
+   "ko": "망고",
+   "en": "mango",
+   "aliases": [],
+   "image": "images/fruits/mango.webp",
+   "imageHiRes": "images/fruits/mango.png"
+  },
+  {
+   "id": "fruits/pineapple",
+   "category": "fruits",
+   "ko": "파인애플",
+   "en": "pineapple",
+   "aliases": [],
+   "image": "images/fruits/pineapple.webp",
+   "imageHiRes": "images/fruits/pineapple.png"
+  },
+  {
+   "id": "fruits/cherry",
+   "category": "fruits",
+   "ko": "체리",
+   "en": "cherry",
+   "aliases": [
+    "cherries"
+   ],
+   "image": "images/fruits/cherry.webp",
+   "imageHiRes": "images/fruits/cherry.png"
+  },
+  {
+   "id": "fruits/blueberry",
+   "category": "fruits",
+   "ko": "블루베리",
+   "en": "blueberry",
+   "aliases": [
+    "blueberries"
+   ],
+   "image": "images/fruits/blueberry.webp",
+   "imageHiRes": "images/fruits/blueberry.png"
+  },
+  {
+   "id": "fruits/coconut",
+   "category": "fruits",
+   "ko": "코코넛",
+   "en": "coconut",
+   "aliases": [],
+   "image": "images/fruits/coconut.webp",
+   "imageHiRes": "images/fruits/coconut.png"
+  },
+  {
+   "id": "fruits/avocado",
+   "category": "fruits",
+   "ko": "아보카도",
+   "en": "avocado",
+   "aliases": [],
+   "image": "images/fruits/avocado.webp",
+   "imageHiRes": "images/fruits/avocado.png"
+  },
+  {
+   "id": "fruits/tomato",
+   "category": "fruits",
+   "ko": "토마토",
+   "en": "tomato",
+   "aliases": [],
+   "image": "images/fruits/tomato.webp",
+   "imageHiRes": "images/fruits/tomato.png"
+  },
+  {
+   "id": "fruits/melon",
+   "category": "fruits",
+   "ko": "멜론",
+   "en": "melon",
+   "aliases": [
+    "머스크멜론"
+   ],
+   "image": "images/fruits/melon.webp",
+   "imageHiRes": "images/fruits/melon.png"
+  },
+  {
+   "id": "fruits/plum",
+   "category": "fruits",
+   "ko": "자두",
+   "en": "plum",
+   "aliases": [],
+   "image": "images/fruits/plum.webp",
+   "imageHiRes": "images/fruits/plum.png"
+  },
+  {
+   "id": "fruits/pomegranate",
+   "category": "fruits",
+   "ko": "석류",
+   "en": "pomegranate",
+   "aliases": [],
+   "image": "images/fruits/pomegranate.webp",
+   "imageHiRes": "images/fruits/pomegranate.png"
+  },
+  {
+   "id": "fruits/chestnut",
+   "category": "fruits",
+   "ko": "밤",
+   "en": "chestnut",
+   "aliases": [
+    "알밤"
+   ],
+   "image": "images/fruits/chestnut.webp",
+   "imageHiRes": "images/fruits/chestnut.png"
+  },
+  {
+   "id": "fruits/orange",
+   "category": "fruits",
+   "ko": "오렌지",
+   "en": "orange",
+   "aliases": [],
+   "image": "images/fruits/orange.webp",
+   "imageHiRes": "images/fruits/orange.png"
+  },
+  {
+   "id": "fruits/green_grapes",
+   "category": "fruits",
+   "ko": "청포도",
+   "en": "green grapes",
+   "aliases": [
+    "샤인머스캣"
+   ],
+   "image": "images/fruits/green_grapes.webp",
+   "imageHiRes": "images/fruits/green_grapes.png"
+  },
+  {
+   "id": "fruits/lime",
+   "category": "fruits",
+   "ko": "라임",
+   "en": "lime",
+   "aliases": [],
+   "image": "images/fruits/lime.webp",
+   "imageHiRes": "images/fruits/lime.png"
+  },
+  {
+   "id": "fruits/dragon_fruit",
+   "category": "fruits",
+   "ko": "용과",
+   "en": "dragon fruit",
+   "aliases": [
+    "dragonfruit"
+   ],
+   "image": "images/fruits/dragon_fruit.webp",
+   "imageHiRes": "images/fruits/dragon_fruit.png"
+  },
+  {
+   "id": "fruits/fig",
+   "category": "fruits",
+   "ko": "무화과",
+   "en": "fig",
+   "aliases": [],
+   "image": "images/fruits/fig.webp",
+   "imageHiRes": "images/fruits/fig.png"
+  },
+  {
+   "id": "fruits/jujube",
+   "category": "fruits",
+   "ko": "대추",
+   "en": "jujube",
+   "aliases": [],
+   "image": "images/fruits/jujube.webp",
+   "imageHiRes": "images/fruits/jujube.png"
+  },
+  {
+   "id": "fruits/raspberry",
+   "category": "fruits",
+   "ko": "라즈베리",
+   "en": "raspberry",
+   "aliases": [
+    "산딸기"
+   ],
+   "image": "images/fruits/raspberry.webp",
+   "imageHiRes": "images/fruits/raspberry.png"
   },
   {
    "id": "vehicles/car",
@@ -350,6 +755,232 @@
    ],
    "image": "images/vehicles/bicycle.webp",
    "imageHiRes": "images/vehicles/bicycle.png"
+  },
+  {
+   "id": "vehicles/taxi",
+   "category": "vehicles",
+   "ko": "택시",
+   "en": "taxi",
+   "aliases": [],
+   "image": "images/vehicles/taxi.webp",
+   "imageHiRes": "images/vehicles/taxi.png"
+  },
+  {
+   "id": "vehicles/truck",
+   "category": "vehicles",
+   "ko": "트럭",
+   "en": "truck",
+   "aliases": [],
+   "image": "images/vehicles/truck.webp",
+   "imageHiRes": "images/vehicles/truck.png"
+  },
+  {
+   "id": "vehicles/subway",
+   "category": "vehicles",
+   "ko": "지하철",
+   "en": "subway",
+   "aliases": [
+    "전철",
+    "metro"
+   ],
+   "image": "images/vehicles/subway.webp",
+   "imageHiRes": "images/vehicles/subway.png"
+  },
+  {
+   "id": "vehicles/ktx",
+   "category": "vehicles",
+   "ko": "고속열차",
+   "en": "high-speed train",
+   "aliases": [
+    "KTX",
+    "케이티엑스",
+    "SRT"
+   ],
+   "image": "images/vehicles/ktx.webp",
+   "imageHiRes": "images/vehicles/ktx.png"
+  },
+  {
+   "id": "vehicles/rocket",
+   "category": "vehicles",
+   "ko": "로켓",
+   "en": "rocket",
+   "aliases": [
+    "로케트"
+   ],
+   "image": "images/vehicles/rocket.webp",
+   "imageHiRes": "images/vehicles/rocket.png"
+  },
+  {
+   "id": "vehicles/cruise_ship",
+   "category": "vehicles",
+   "ko": "유람선",
+   "en": "cruise ship",
+   "aliases": [
+    "큰배",
+    "여객선"
+   ],
+   "image": "images/vehicles/cruise_ship.webp",
+   "imageHiRes": "images/vehicles/cruise_ship.png"
+  },
+  {
+   "id": "vehicles/sailboat",
+   "category": "vehicles",
+   "ko": "요트",
+   "en": "sailboat",
+   "aliases": [
+    "돛단배",
+    "범선"
+   ],
+   "image": "images/vehicles/sailboat.webp",
+   "imageHiRes": "images/vehicles/sailboat.png"
+  },
+  {
+   "id": "vehicles/submarine",
+   "category": "vehicles",
+   "ko": "잠수함",
+   "en": "submarine",
+   "aliases": [],
+   "image": "images/vehicles/submarine.webp",
+   "imageHiRes": "images/vehicles/submarine.png"
+  },
+  {
+   "id": "vehicles/motorcycle",
+   "category": "vehicles",
+   "ko": "오토바이",
+   "en": "motorcycle",
+   "aliases": [
+    "바이크"
+   ],
+   "image": "images/vehicles/motorcycle.webp",
+   "imageHiRes": "images/vehicles/motorcycle.png"
+  },
+  {
+   "id": "vehicles/kick_scooter",
+   "category": "vehicles",
+   "ko": "킥보드",
+   "en": "kick scooter",
+   "aliases": [
+    "씽씽이",
+    "킥스쿠터"
+   ],
+   "image": "images/vehicles/kick_scooter.webp",
+   "imageHiRes": "images/vehicles/kick_scooter.png"
+  },
+  {
+   "id": "vehicles/dump_truck",
+   "category": "vehicles",
+   "ko": "덤프트럭",
+   "en": "dump truck",
+   "aliases": [
+    "덤프"
+   ],
+   "image": "images/vehicles/dump_truck.webp",
+   "imageHiRes": "images/vehicles/dump_truck.png"
+  },
+  {
+   "id": "vehicles/cement_mixer",
+   "category": "vehicles",
+   "ko": "레미콘",
+   "en": "cement mixer",
+   "aliases": [
+    "믹서트럭",
+    "레미콘차"
+   ],
+   "image": "images/vehicles/cement_mixer.webp",
+   "imageHiRes": "images/vehicles/cement_mixer.png"
+  },
+  {
+   "id": "vehicles/crane",
+   "category": "vehicles",
+   "ko": "크레인",
+   "en": "crane",
+   "aliases": [
+    "기중기"
+   ],
+   "image": "images/vehicles/crane.webp",
+   "imageHiRes": "images/vehicles/crane.png"
+  },
+  {
+   "id": "vehicles/tractor",
+   "category": "vehicles",
+   "ko": "트랙터",
+   "en": "tractor",
+   "aliases": [
+    "경운기"
+   ],
+   "image": "images/vehicles/tractor.webp",
+   "imageHiRes": "images/vehicles/tractor.png"
+  },
+  {
+   "id": "vehicles/garbage_truck",
+   "category": "vehicles",
+   "ko": "쓰레기차",
+   "en": "garbage truck",
+   "aliases": [
+    "청소차"
+   ],
+   "image": "images/vehicles/garbage_truck.webp",
+   "imageHiRes": "images/vehicles/garbage_truck.png"
+  },
+  {
+   "id": "vehicles/school_bus",
+   "category": "vehicles",
+   "ko": "유치원버스",
+   "en": "school bus",
+   "aliases": [
+    "노란버스",
+    "스쿨버스",
+    "어린이집버스"
+   ],
+   "image": "images/vehicles/school_bus.webp",
+   "imageHiRes": "images/vehicles/school_bus.png"
+  },
+  {
+   "id": "vehicles/hot_air_balloon",
+   "category": "vehicles",
+   "ko": "열기구",
+   "en": "hot air balloon",
+   "aliases": [],
+   "image": "images/vehicles/hot_air_balloon.webp",
+   "imageHiRes": "images/vehicles/hot_air_balloon.png"
+  },
+  {
+   "id": "vehicles/tow_truck",
+   "category": "vehicles",
+   "ko": "견인차",
+   "en": "tow truck",
+   "aliases": [
+    "렉카",
+    "레카"
+   ],
+   "image": "images/vehicles/tow_truck.webp",
+   "imageHiRes": "images/vehicles/tow_truck.png"
+  },
+  {
+   "id": "vehicles/cable_car",
+   "category": "vehicles",
+   "ko": "케이블카",
+   "en": "cable car",
+   "aliases": [
+    "곤돌라"
+   ],
+   "image": "images/vehicles/cable_car.webp",
+   "imageHiRes": "images/vehicles/cable_car.png"
+  },
+  {
+   "id": "vehicles/tricycle",
+   "category": "vehicles",
+   "ko": "세발자전거",
+   "en": "tricycle",
+   "aliases": [
+    "세발"
+   ],
+   "image": "images/vehicles/tricycle.webp",
+   "imageHiRes": "images/vehicles/tricycle.png"
   }
+ ],
+ "roundSizeOptions": [
+  5,
+  10
  ]
 }

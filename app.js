@@ -573,7 +573,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });
