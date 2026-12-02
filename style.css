@@ -184,6 +184,10 @@ button { transition: transform .12s ease, opacity .2s; }
   box-shadow: 0 8px 0 #4FAF5B;
 }
 .next.bounce { animation: bounce 1s ease-in-out infinite; }
+.next > * { grid-area: 1/1; }
+.next-ring { width: 140px; height: 140px; transform: rotate(-90deg); }
+.next-ring circle { fill: none; stroke: rgba(255,255,255,.9); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 402.2; stroke-dashoffset: 402.2; }
+.next.counting .next-ring circle { transition: stroke-dashoffset var(--wait, 4s) linear; stroke-dashoffset: 0; }
 @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
 .stars { position: absolute; inset: 0; pointer-events: none; }
@@ -203,10 +207,10 @@ button { transition: transform .12s ease, opacity .2s; }
 
 /* ---------- settings (parent) ---------- */
 .parent { font-family: var(--parent); background: var(--cream); }
-.settings-title { position: absolute; left: 80px; top: 50px; margin: 0; font-size: 38px; font-weight: 700; }
-.close { position: absolute; right: 56px; top: 48px; width: 72px; height: 72px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 32px; box-shadow: 0 4px 14px rgba(58,46,42,.1); }
-.settings { position: absolute; left: 80px; top: 140px; width: 1020px; background: var(--card); border-radius: 28px; overflow: hidden; box-shadow: 0 6px 24px rgba(58,46,42,.06); }
-.row { display: flex; align-items: center; justify-content: space-between; padding: 18px 36px; min-height: 88px; border-bottom: 1px solid var(--line); }
+.settings-title { position: absolute; left: 80px; top: 40px; margin: 0; font-size: 38px; font-weight: 700; }
+.close { position: absolute; right: 56px; top: 34px; width: 72px; height: 72px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 32px; box-shadow: 0 4px 14px rgba(58,46,42,.1); }
+.settings { position: absolute; left: 80px; top: 124px; width: 1020px; background: var(--card); border-radius: 28px; overflow: hidden; box-shadow: 0 6px 24px rgba(58,46,42,.06); }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 12px 36px; min-height: 76px; border-bottom: 1px solid var(--line); }
 .row:last-child { border-bottom: 0; }
 .row.info { min-height: 0; padding: 14px 36px; background: #FBF6EE; }
 .label { font-size: 21px; font-weight: 700; }

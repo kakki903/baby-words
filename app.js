@@ -25,7 +25,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bw.' + k, JSON.stringify(v)); } catch {} },
 };
-const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true }, match: 'lenient', en: true, rate: 'normal', count: 3 };
+const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true }, match: 'lenient', en: true, rate: 'normal', count: 3, advance: 4 };
 const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
 settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats || {});
 const saveSettings = () => store.set('settings', settings);
@@ -241,7 +241,7 @@ function renderHome() {
   $('#cats').style.gap = cats.length < 3 ? '80px' : '48px';
 }
 function goHome(talk = true) {
-  game.loop++; hush(); stopListening();
+  cancelAutoNext(); game.loop++; hush(); stopListening();
   renderHome(); show('home');
   if (talk) say('뭐랑 놀까?');
 }
@@ -368,7 +368,7 @@ function fillAnswer(w) {
   ko.classList.toggle('long', syllables(w.ko).length >= 4);
   en.classList.toggle('long', w.en.length >= 9);
   ko.classList.remove('show'); en.classList.remove('show');
-  $('#btn-next').classList.remove('bounce');
+  $('#btn-next').classList.remove('bounce'); cancelAutoNext();
 }
 async function readAnswer(w, my) {
   const ko = $('#answer-ko'), en = $('#answer-en');
@@ -377,7 +377,25 @@ async function readAnswer(w, my) {
   if (my !== game.i || $('#screen-answer').hidden) return;
   en.classList.add('show');
   if (settings.en) await say([w.en + '!', 'en-US']);
+  if (my !== game.i || $('#screen-answer').hidden) return;
   $('#btn-next').classList.add('bounce');
+  startAutoNext();
+}
+/* 정답을 읽어준 뒤 몇 초 지나면 저절로 다음 그림으로 */
+let autoNextTimer = null;
+function cancelAutoNext() {
+  clearTimeout(autoNextTimer); autoNextTimer = null;
+  const btn = $('#btn-next'); btn.classList.remove('counting'); btn.style.removeProperty('--wait');
+}
+function startAutoNext() {
+  cancelAutoNext();
+  const sec = Number(settings.advance) || 0;
+  if (!sec) return;
+  const btn = $('#btn-next');
+  btn.style.setProperty('--wait', sec + 's');
+  void btn.offsetWidth; btn.classList.add('counting');
+  const my = game.i;
+  autoNextTimer = setTimeout(() => { autoNextTimer = null; if (my === game.i && !$('#screen-answer').hidden) next(); }, sec * 1000);
 }
 async function correct() {
   game.loop++; hush(); stopListening();
@@ -409,7 +427,7 @@ async function revealAnswer() {
   if (my === game.i && !scr.hidden) readAnswer(w, my);
 }
 function next() {
-  hush();
+  cancelAutoNext(); hush();
   game.i++;
   if (game.i < game.words.length) showQuestion(); else finish();
 }
@@ -434,9 +452,11 @@ $('#btn-home').addEventListener('click', () => goHome());
 $('#btn-home2').addEventListener('click', () => goHome());
 $('#btn-parent-ok').addEventListener('click', () => correct());
 $('#btn-next').addEventListener('click', next);
-$('#btn-listen-again').addEventListener('click', () => {
-  const w = game.words[game.i];
-  say(w.ko + '!', ...(settings.en ? [[w.en + '!', 'en-US']] : []));
+$('#btn-listen-again').addEventListener('click', async () => {
+  const w = game.words[game.i], my = game.i;
+  cancelAutoNext();
+  await say(w.ko + '!', ...(settings.en ? [[w.en + '!', 'en-US']] : []));
+  if (my === game.i && !$('#screen-answer').hidden && !autoNextTimer) startAutoNext();
 });
 $('#btn-again').addEventListener('click', () => startRound(game.cat));
 $('#btn-done-home').addEventListener('click', () => goHome());
@@ -488,7 +508,7 @@ $('#set-cats').addEventListener('click', (e) => {
 document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key;
-  settings[k] = k === 'count' ? Number(b.dataset.v) : b.dataset.v;
+  settings[k] = (k === 'count' || k === 'advance') ? Number(b.dataset.v) : b.dataset.v;
   saveSettings(); renderSettings();
   if (k === 'rate') say('강아지!');
 }));
@@ -532,7 +552,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });

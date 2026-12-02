@@ -82,7 +82,7 @@
       <div class="en" id="answer-en"></div>
       <button class="listen-again" id="btn-listen-again"><svg viewBox="0 0 24 24" class="ico"><use href="#i-speaker"/></svg>다시 듣기</button>
     </div>
-    <button class="next" id="btn-next" aria-label="다음"><svg viewBox="0 0 24 24" class="ico"><use href="#i-arrow"/></svg></button>
+    <button class="next" id="btn-next" aria-label="다음"><svg viewBox="0 0 140 140" class="next-ring"><circle cx="70" cy="70" r="64"/></svg><svg viewBox="0 0 24 24" class="ico"><use href="#i-arrow"/></svg></button>
     <div class="stars" id="stars"></div>
   </section>
 
@@ -126,6 +126,12 @@
         <div><div class="label">한 번에 문제 수</div><div class="sub">카테고리 단어 중에서 랜덤으로 골라요</div></div>
         <div class="seg" id="set-count" data-key="count">
           <button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="label">자동으로 다음 그림</div><div class="sub">단어를 읽어준 뒤 기다리는 시간</div></div>
+        <div class="seg" id="set-advance" data-key="advance">
+          <button data-v="0">끄기</button><button data-v="3">3초</button><button data-v="4">4초</button><button data-v="6">6초</button>
         </div>
       </div>
       <div class="row">
