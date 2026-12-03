@@ -1,5 +1,5 @@
 /* 아기 단어 놀이 service worker: offline cache */
-const VERSION = 'bw-v1.8.0';
+const VERSION = 'bw-v1.9.0';
 const SHELL = [
   "./",
   "index.html",
@@ -181,7 +181,37 @@ const SHELL = [
   "images/alphabet/w.webp",
   "images/alphabet/x.webp",
   "images/alphabet/y.webp",
-  "images/alphabet/z.webp"
+  "images/alphabet/z.webp",
+  "images/dinosaurs/allosaurus.webp",
+  "images/dinosaurs/parasaurolophus.webp",
+  "images/dinosaurs/iguanodon.webp",
+  "images/dinosaurs/carnotaurus.webp",
+  "images/dinosaurs/dilophosaurus.webp",
+  "images/dinosaurs/giganotosaurus.webp",
+  "images/dinosaurs/mosasaurus.webp",
+  "images/dinosaurs/plesiosaurus.webp",
+  "images/dinosaurs/therizinosaurus.webp",
+  "images/dinosaurs/protoceratops.webp",
+  "images/vehicles/bulldozer.webp",
+  "images/vehicles/forklift.webp",
+  "images/vehicles/delivery_truck.webp",
+  "images/vehicles/camper.webp",
+  "images/vehicles/race_car.webp",
+  "images/vehicles/double_decker.webp",
+  "images/vehicles/stroller.webp",
+  "images/vehicles/sled.webp",
+  "images/vehicles/steam_train.webp",
+  "images/vehicles/boat.webp",
+  "images/fruits/cherry_tomato.webp",
+  "images/fruits/apricot.webp",
+  "images/fruits/grapefruit.webp",
+  "images/fruits/blackberry.webp",
+  "images/fruits/lychee.webp",
+  "images/fruits/durian.webp",
+  "images/fruits/papaya.webp",
+  "images/fruits/mangosteen.webp",
+  "images/fruits/hallabong.webp",
+  "images/fruits/nanking_cherry.webp"
 ];
 
 self.addEventListener('install', (e) => {

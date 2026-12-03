@@ -662,6 +662,102 @@
    "imageHiRes": "images/fruits/raspberry.png"
   },
   {
+   "id": "fruits/cherry_tomato",
+   "category": "fruits",
+   "ko": "방울토마토",
+   "en": "cherry tomato",
+   "aliases": [
+    "방토"
+   ],
+   "image": "images/fruits/cherry_tomato.webp",
+   "imageHiRes": "images/fruits/cherry_tomato.png"
+  },
+  {
+   "id": "fruits/apricot",
+   "category": "fruits",
+   "ko": "살구",
+   "en": "apricot",
+   "aliases": [],
+   "image": "images/fruits/apricot.webp",
+   "imageHiRes": "images/fruits/apricot.png"
+  },
+  {
+   "id": "fruits/grapefruit",
+   "category": "fruits",
+   "ko": "자몽",
+   "en": "grapefruit",
+   "aliases": [],
+   "image": "images/fruits/grapefruit.webp",
+   "imageHiRes": "images/fruits/grapefruit.png"
+  },
+  {
+   "id": "fruits/blackberry",
+   "category": "fruits",
+   "ko": "블랙베리",
+   "en": "blackberry",
+   "aliases": [],
+   "image": "images/fruits/blackberry.webp",
+   "imageHiRes": "images/fruits/blackberry.png"
+  },
+  {
+   "id": "fruits/lychee",
+   "category": "fruits",
+   "ko": "리치",
+   "en": "lychee",
+   "aliases": [
+    "여지"
+   ],
+   "image": "images/fruits/lychee.webp",
+   "imageHiRes": "images/fruits/lychee.png"
+  },
+  {
+   "id": "fruits/durian",
+   "category": "fruits",
+   "ko": "두리안",
+   "en": "durian",
+   "aliases": [],
+   "image": "images/fruits/durian.webp",
+   "imageHiRes": "images/fruits/durian.png"
+  },
+  {
+   "id": "fruits/papaya",
+   "category": "fruits",
+   "ko": "파파야",
+   "en": "papaya",
+   "aliases": [],
+   "image": "images/fruits/papaya.webp",
+   "imageHiRes": "images/fruits/papaya.png"
+  },
+  {
+   "id": "fruits/mangosteen",
+   "category": "fruits",
+   "ko": "망고스틴",
+   "en": "mangosteen",
+   "aliases": [],
+   "image": "images/fruits/mangosteen.webp",
+   "imageHiRes": "images/fruits/mangosteen.png"
+  },
+  {
+   "id": "fruits/hallabong",
+   "category": "fruits",
+   "ko": "한라봉",
+   "en": "hallabong",
+   "aliases": [],
+   "image": "images/fruits/hallabong.webp",
+   "imageHiRes": "images/fruits/hallabong.png"
+  },
+  {
+   "id": "fruits/nanking_cherry",
+   "category": "fruits",
+   "ko": "앵두",
+   "en": "Korean cherry",
+   "aliases": [
+    "앵도"
+   ],
+   "image": "images/fruits/nanking_cherry.webp",
+   "imageHiRes": "images/fruits/nanking_cherry.png"
+  },
+  {
    "id": "vehicles/car",
    "category": "vehicles",
    "ko": "자동차",
@@ -1003,6 +1099,119 @@
    "imageHiRes": "images/vehicles/tricycle.png"
   },
   {
+   "id": "vehicles/bulldozer",
+   "category": "vehicles",
+   "ko": "불도저",
+   "en": "bulldozer",
+   "aliases": [
+    "불도우저"
+   ],
+   "image": "images/vehicles/bulldozer.webp",
+   "imageHiRes": "images/vehicles/bulldozer.png"
+  },
+  {
+   "id": "vehicles/forklift",
+   "category": "vehicles",
+   "ko": "지게차",
+   "en": "forklift",
+   "aliases": [],
+   "image": "images/vehicles/forklift.webp",
+   "imageHiRes": "images/vehicles/forklift.png"
+  },
+  {
+   "id": "vehicles/delivery_truck",
+   "category": "vehicles",
+   "ko": "택배차",
+   "en": "delivery truck",
+   "aliases": [
+    "택배트럭"
+   ],
+   "image": "images/vehicles/delivery_truck.webp",
+   "imageHiRes": "images/vehicles/delivery_truck.png"
+  },
+  {
+   "id": "vehicles/camper",
+   "category": "vehicles",
+   "ko": "캠핑카",
+   "en": "camper van",
+   "aliases": [
+    "camping car"
+   ],
+   "image": "images/vehicles/camper.webp",
+   "imageHiRes": "images/vehicles/camper.png"
+  },
+  {
+   "id": "vehicles/race_car",
+   "category": "vehicles",
+   "ko": "레이싱카",
+   "en": "race car",
+   "aliases": [
+    "경주용차",
+    "경주차",
+    "racing car"
+   ],
+   "image": "images/vehicles/race_car.webp",
+   "imageHiRes": "images/vehicles/race_car.png"
+  },
+  {
+   "id": "vehicles/double_decker",
+   "category": "vehicles",
+   "ko": "이층버스",
+   "en": "double-decker bus",
+   "aliases": [
+    "2층버스"
+   ],
+   "image": "images/vehicles/double_decker.webp",
+   "imageHiRes": "images/vehicles/double_decker.png"
+  },
+  {
+   "id": "vehicles/stroller",
+   "category": "vehicles",
+   "ko": "유모차",
+   "en": "stroller",
+   "aliases": [
+    "baby stroller"
+   ],
+   "image": "images/vehicles/stroller.webp",
+   "imageHiRes": "images/vehicles/stroller.png"
+  },
+  {
+   "id": "vehicles/sled",
+   "category": "vehicles",
+   "ko": "썰매",
+   "en": "sled",
+   "aliases": [
+    "눈썰매",
+    "sledge"
+   ],
+   "image": "images/vehicles/sled.webp",
+   "imageHiRes": "images/vehicles/sled.png"
+  },
+  {
+   "id": "vehicles/steam_train",
+   "category": "vehicles",
+   "ko": "증기기관차",
+   "en": "steam train",
+   "aliases": [
+    "증기기차",
+    "기관차"
+   ],
+   "image": "images/vehicles/steam_train.webp",
+   "imageHiRes": "images/vehicles/steam_train.png"
+  },
+  {
+   "id": "vehicles/boat",
+   "category": "vehicles",
+   "ko": "보트",
+   "en": "boat",
+   "aliases": [
+    "모터보트",
+    "speedboat"
+   ],
+   "image": "images/vehicles/boat.webp",
+   "imageHiRes": "images/vehicles/boat.png"
+  },
+  {
    "id": "dinosaurs/tyrannosaurus",
    "category": "dinosaurs",
    "ko": "티라노사우루스",
@@ -1128,6 +1337,127 @@
    ],
    "image": "images/dinosaurs/diplodocus.webp",
    "imageHiRes": "images/dinosaurs/diplodocus.png"
+  },
+  {
+   "id": "dinosaurs/allosaurus",
+   "category": "dinosaurs",
+   "ko": "알로사우루스",
+   "en": "allosaurus",
+   "aliases": [
+    "알로",
+    "알로사우르스"
+   ],
+   "image": "images/dinosaurs/allosaurus.webp",
+   "imageHiRes": "images/dinosaurs/allosaurus.png"
+  },
+  {
+   "id": "dinosaurs/parasaurolophus",
+   "category": "dinosaurs",
+   "ko": "파라사우롤로푸스",
+   "en": "parasaurolophus",
+   "aliases": [
+    "파라사우롤로프스",
+    "파라사우로",
+    "파라"
+   ],
+   "image": "images/dinosaurs/parasaurolophus.webp",
+   "imageHiRes": "images/dinosaurs/parasaurolophus.png"
+  },
+  {
+   "id": "dinosaurs/iguanodon",
+   "category": "dinosaurs",
+   "ko": "이구아노돈",
+   "en": "iguanodon",
+   "aliases": [
+    "이구아나돈",
+    "이구아노"
+   ],
+   "image": "images/dinosaurs/iguanodon.webp",
+   "imageHiRes": "images/dinosaurs/iguanodon.png"
+  },
+  {
+   "id": "dinosaurs/carnotaurus",
+   "category": "dinosaurs",
+   "ko": "카르노타우루스",
+   "en": "carnotaurus",
+   "aliases": [
+    "카르노",
+    "카르노타우르스"
+   ],
+   "image": "images/dinosaurs/carnotaurus.webp",
+   "imageHiRes": "images/dinosaurs/carnotaurus.png"
+  },
+  {
+   "id": "dinosaurs/dilophosaurus",
+   "category": "dinosaurs",
+   "ko": "딜로포사우루스",
+   "en": "dilophosaurus",
+   "aliases": [
+    "딜로포",
+    "딜로포사우르스"
+   ],
+   "image": "images/dinosaurs/dilophosaurus.webp",
+   "imageHiRes": "images/dinosaurs/dilophosaurus.png"
+  },
+  {
+   "id": "dinosaurs/giganotosaurus",
+   "category": "dinosaurs",
+   "ko": "기가노토사우루스",
+   "en": "giganotosaurus",
+   "aliases": [
+    "기가노토",
+    "기가노사우루스"
+   ],
+   "image": "images/dinosaurs/giganotosaurus.webp",
+   "imageHiRes": "images/dinosaurs/giganotosaurus.png"
+  },
+  {
+   "id": "dinosaurs/mosasaurus",
+   "category": "dinosaurs",
+   "ko": "모사사우루스",
+   "en": "mosasaurus",
+   "aliases": [
+    "모사",
+    "모사사우르스"
+   ],
+   "image": "images/dinosaurs/mosasaurus.webp",
+   "imageHiRes": "images/dinosaurs/mosasaurus.png"
+  },
+  {
+   "id": "dinosaurs/plesiosaurus",
+   "category": "dinosaurs",
+   "ko": "플레시오사우루스",
+   "en": "plesiosaurus",
+   "aliases": [
+    "플레시오",
+    "플레시오사우르스"
+   ],
+   "image": "images/dinosaurs/plesiosaurus.webp",
+   "imageHiRes": "images/dinosaurs/plesiosaurus.png"
+  },
+  {
+   "id": "dinosaurs/therizinosaurus",
+   "category": "dinosaurs",
+   "ko": "테리지노사우루스",
+   "en": "therizinosaurus",
+   "aliases": [
+    "테리지노",
+    "테리지노사우르스"
+   ],
+   "image": "images/dinosaurs/therizinosaurus.webp",
+   "imageHiRes": "images/dinosaurs/therizinosaurus.png"
+  },
+  {
+   "id": "dinosaurs/protoceratops",
+   "category": "dinosaurs",
+   "ko": "프로토케라톱스",
+   "en": "protoceratops",
+   "aliases": [
+    "프로토",
+    "프로토케라톱"
+   ],
+   "image": "images/dinosaurs/protoceratops.webp",
+   "imageHiRes": "images/dinosaurs/protoceratops.png"
   },
   {
    "id": "colors/red",
