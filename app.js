@@ -25,7 +25,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bw.' + k, JSON.stringify(v)); } catch {} },
 };
-const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true, dinosaurs: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4 };
+const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true, dinosaurs: true, colors: true, numbers: true, consonants: true, vowels: true, alphabet: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4 };
 const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
 settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats || {});
 if (![5, 10].includes(Number(settings.count))) settings.count = 5; // 3 was removed
@@ -33,7 +33,8 @@ const saveSettings = () => store.set('settings', settings);
 
 /* ---------- data ---------- */
 let DATA = null;
-const CAT_COVER = { animals: 'images/animals/dog.webp', fruits: 'images/fruits/apple.webp', vehicles: 'images/vehicles/car.webp', dinosaurs: 'images/dinosaurs/tyrannosaurus.webp' };
+const CAT_COVER = { animals: 'images/animals/dog.webp', fruits: 'images/fruits/apple.webp', vehicles: 'images/vehicles/car.webp', dinosaurs: 'images/dinosaurs/tyrannosaurus.webp',
+  colors: 'images/colors/red.webp', numbers: 'images/numbers/n3.webp', consonants: 'images/consonants/g.webp', vowels: 'images/vowels/a.webp', alphabet: 'images/alphabet/a.webp' };
 
 /* ---------- sound effects (Web Audio) ---------- */
 let actx = null;
@@ -259,8 +260,9 @@ function renderHome() {
   const cats = Object.keys(DATA.categories).filter((c) => settings.cats[c]);
   $('#cats').innerHTML = cats.map((c) =>
     `<button class="cat" data-cat="${c}"><div class="art"><img src="${CAT_COVER[c]}" alt=""></div><span>${DATA.categories[c].ko}</span></button>`).join('');
-  $('#cats').style.gap = cats.length < 3 ? '72px' : cats.length > 3 ? '28px' : '40px';
-  $('#cats').classList.toggle('four', cats.length > 3);
+  $('#cats').style.gap = cats.length < 3 ? '72px' : cats.length > 4 ? '' : cats.length > 3 ? '28px' : '40px';
+  $('#cats').classList.toggle('four', cats.length === 4);
+  $('#cats').classList.toggle('grid', cats.length > 4);
 }
 function goHome(talk = true) {
   cancelAutoNext(); game.loop++; hush(); hear.stop(); stopListening();
@@ -452,8 +454,8 @@ async function readAnswer(w, my) {
   ko.classList.add('show');
   await say(w.ko + '!');
   if (my !== game.i || $('#screen-answer').hidden) return;
-  en.classList.add('show');
-  if (settings.en) await say([w.en + '!', 'en-US']);
+  if (w.en) en.classList.add('show');
+  if (settings.en && w.en) await say([w.en + '!', 'en-US']);
   if (my !== game.i || $('#screen-answer').hidden) return;
   $('#btn-next').classList.add('bounce');
   startAutoNext();
@@ -532,7 +534,7 @@ $('#btn-next').addEventListener('click', next);
 $('#btn-listen-again').addEventListener('click', async () => {
   const w = game.words[game.i], my = game.i;
   cancelAutoNext();
-  await say(w.ko + '!', ...(settings.en ? [[w.en + '!', 'en-US']] : []));
+  await say(w.ko + '!', ...(settings.en && w.en ? [[w.en + '!', 'en-US']] : []));
   if (my === game.i && !$('#screen-answer').hidden && !autoNextTimer) startAutoNext();
 });
 $('#btn-again').addEventListener('click', () => startRound(game.cat));
@@ -540,7 +542,7 @@ $('#btn-done-home').addEventListener('click', () => goHome());
 $('#stickers').addEventListener('click', (e) => {
   const b = e.target.closest('.sticker'); if (!b) return;
   const w = game.words[+b.dataset.k];
-  say(w.ko + '!', ...(settings.en ? [[w.en + '!', 'en-US']] : []));
+  say(w.ko + '!', ...(settings.en && w.en ? [[w.en + '!', 'en-US']] : []));
 });
 
 /* ---------- parent lock: 3-second long press ---------- */
@@ -629,7 +631,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.8.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });

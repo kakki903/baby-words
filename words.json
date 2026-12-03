@@ -18,6 +18,26 @@
   "dinosaurs": {
    "ko": "공룡",
    "en": "Dinosaurs"
+  },
+  "colors": {
+   "ko": "색깔",
+   "en": "Colors"
+  },
+  "numbers": {
+   "ko": "숫자",
+   "en": "Numbers"
+  },
+  "consonants": {
+   "ko": "자음",
+   "en": "Consonants"
+  },
+  "vowels": {
+   "ko": "모음",
+   "en": "Vowels"
+  },
+  "alphabet": {
+   "ko": "알파벳",
+   "en": "Alphabet"
   }
  },
  "words": [
@@ -1108,6 +1128,912 @@
    ],
    "image": "images/dinosaurs/diplodocus.webp",
    "imageHiRes": "images/dinosaurs/diplodocus.png"
+  },
+  {
+   "id": "colors/red",
+   "category": "colors",
+   "ko": "빨강",
+   "en": "red",
+   "aliases": [
+    "빨간색",
+    "빨강색",
+    "빨간",
+    "빨개"
+   ],
+   "image": "images/colors/red.webp",
+   "imageHiRes": "images/colors/red.png"
+  },
+  {
+   "id": "colors/orange",
+   "category": "colors",
+   "ko": "주황",
+   "en": "orange",
+   "aliases": [
+    "주황색",
+    "오렌지",
+    "오렌지색"
+   ],
+   "image": "images/colors/orange.webp",
+   "imageHiRes": "images/colors/orange.png"
+  },
+  {
+   "id": "colors/yellow",
+   "category": "colors",
+   "ko": "노랑",
+   "en": "yellow",
+   "aliases": [
+    "노란색",
+    "노랑색",
+    "노란",
+    "노래"
+   ],
+   "image": "images/colors/yellow.webp",
+   "imageHiRes": "images/colors/yellow.png"
+  },
+  {
+   "id": "colors/green",
+   "category": "colors",
+   "ko": "초록",
+   "en": "green",
+   "aliases": [
+    "초록색",
+    "녹색",
+    "풀색"
+   ],
+   "image": "images/colors/green.webp",
+   "imageHiRes": "images/colors/green.png"
+  },
+  {
+   "id": "colors/blue",
+   "category": "colors",
+   "ko": "파랑",
+   "en": "blue",
+   "aliases": [
+    "파란색",
+    "파랑색",
+    "파란"
+   ],
+   "image": "images/colors/blue.webp",
+   "imageHiRes": "images/colors/blue.png"
+  },
+  {
+   "id": "colors/purple",
+   "category": "colors",
+   "ko": "보라",
+   "en": "purple",
+   "aliases": [
+    "보라색",
+    "보라돌이"
+   ],
+   "image": "images/colors/purple.webp",
+   "imageHiRes": "images/colors/purple.png"
+  },
+  {
+   "id": "colors/pink",
+   "category": "colors",
+   "ko": "분홍",
+   "en": "pink",
+   "aliases": [
+    "분홍색",
+    "핑크",
+    "핑크색"
+   ],
+   "image": "images/colors/pink.webp",
+   "imageHiRes": "images/colors/pink.png"
+  },
+  {
+   "id": "colors/white",
+   "category": "colors",
+   "ko": "하양",
+   "en": "white",
+   "aliases": [
+    "하얀색",
+    "흰색",
+    "하얀",
+    "하양색",
+    "흰"
+   ],
+   "image": "images/colors/white.webp",
+   "imageHiRes": "images/colors/white.png"
+  },
+  {
+   "id": "colors/black",
+   "category": "colors",
+   "ko": "검정",
+   "en": "black",
+   "aliases": [
+    "검은색",
+    "까만색",
+    "검정색",
+    "까망",
+    "검은"
+   ],
+   "image": "images/colors/black.webp",
+   "imageHiRes": "images/colors/black.png"
+  },
+  {
+   "id": "colors/brown",
+   "category": "colors",
+   "ko": "갈색",
+   "en": "brown",
+   "aliases": [
+    "갈색이",
+    "밤색",
+    "초코색"
+   ],
+   "image": "images/colors/brown.webp",
+   "imageHiRes": "images/colors/brown.png"
+  },
+  {
+   "id": "colors/gray",
+   "category": "colors",
+   "ko": "회색",
+   "en": "gray",
+   "aliases": [
+    "회색이",
+    "쥐색"
+   ],
+   "image": "images/colors/gray.webp",
+   "imageHiRes": "images/colors/gray.png"
+  },
+  {
+   "id": "consonants/g",
+   "category": "consonants",
+   "ko": "기역",
+   "en": "",
+   "aliases": [
+    "기억",
+    "기윽",
+    "기역이"
+   ],
+   "image": "images/consonants/g.webp",
+   "imageHiRes": "images/consonants/g.png"
+  },
+  {
+   "id": "consonants/n",
+   "category": "consonants",
+   "ko": "니은",
+   "en": "",
+   "aliases": [
+    "니은이",
+    "니언"
+   ],
+   "image": "images/consonants/n.webp",
+   "imageHiRes": "images/consonants/n.png"
+  },
+  {
+   "id": "consonants/d",
+   "category": "consonants",
+   "ko": "디귿",
+   "en": "",
+   "aliases": [
+    "디귿이",
+    "디긋",
+    "디근",
+    "디귯"
+   ],
+   "image": "images/consonants/d.webp",
+   "imageHiRes": "images/consonants/d.png"
+  },
+  {
+   "id": "consonants/r",
+   "category": "consonants",
+   "ko": "리을",
+   "en": "",
+   "aliases": [
+    "리을이",
+    "리울"
+   ],
+   "image": "images/consonants/r.webp",
+   "imageHiRes": "images/consonants/r.png"
+  },
+  {
+   "id": "consonants/m",
+   "category": "consonants",
+   "ko": "미음",
+   "en": "",
+   "aliases": [
+    "미음이",
+    "믿음"
+   ],
+   "image": "images/consonants/m.webp",
+   "imageHiRes": "images/consonants/m.png"
+  },
+  {
+   "id": "consonants/b",
+   "category": "consonants",
+   "ko": "비읍",
+   "en": "",
+   "aliases": [
+    "비읍이",
+    "비읖",
+    "비웁"
+   ],
+   "image": "images/consonants/b.webp",
+   "imageHiRes": "images/consonants/b.png"
+  },
+  {
+   "id": "consonants/s",
+   "category": "consonants",
+   "ko": "시옷",
+   "en": "",
+   "aliases": [
+    "시옷이",
+    "시옫"
+   ],
+   "image": "images/consonants/s.webp",
+   "imageHiRes": "images/consonants/s.png"
+  },
+  {
+   "id": "consonants/ng",
+   "category": "consonants",
+   "ko": "이응",
+   "en": "",
+   "aliases": [
+    "이응이",
+    "이웅"
+   ],
+   "image": "images/consonants/ng.webp",
+   "imageHiRes": "images/consonants/ng.png"
+  },
+  {
+   "id": "consonants/j",
+   "category": "consonants",
+   "ko": "지읒",
+   "en": "",
+   "aliases": [
+    "지읏",
+    "지읃",
+    "지웃"
+   ],
+   "image": "images/consonants/j.webp",
+   "imageHiRes": "images/consonants/j.png"
+  },
+  {
+   "id": "consonants/ch",
+   "category": "consonants",
+   "ko": "치읓",
+   "en": "",
+   "aliases": [
+    "치읏",
+    "치읃",
+    "치웃"
+   ],
+   "image": "images/consonants/ch.webp",
+   "imageHiRes": "images/consonants/ch.png"
+  },
+  {
+   "id": "consonants/k",
+   "category": "consonants",
+   "ko": "키읔",
+   "en": "",
+   "aliases": [
+    "키윽",
+    "키읔이",
+    "키역"
+   ],
+   "image": "images/consonants/k.webp",
+   "imageHiRes": "images/consonants/k.png"
+  },
+  {
+   "id": "consonants/t",
+   "category": "consonants",
+   "ko": "티읕",
+   "en": "",
+   "aliases": [
+    "티읏",
+    "티읃",
+    "티긋"
+   ],
+   "image": "images/consonants/t.webp",
+   "imageHiRes": "images/consonants/t.png"
+  },
+  {
+   "id": "consonants/p",
+   "category": "consonants",
+   "ko": "피읖",
+   "en": "",
+   "aliases": [
+    "피읍",
+    "피읏",
+    "피웁"
+   ],
+   "image": "images/consonants/p.webp",
+   "imageHiRes": "images/consonants/p.png"
+  },
+  {
+   "id": "consonants/h",
+   "category": "consonants",
+   "ko": "히읗",
+   "en": "",
+   "aliases": [
+    "히읏",
+    "히읃",
+    "히웃"
+   ],
+   "image": "images/consonants/h.webp",
+   "imageHiRes": "images/consonants/h.png"
+  },
+  {
+   "id": "vowels/a",
+   "category": "vowels",
+   "ko": "아",
+   "en": "",
+   "aliases": [
+    "아아",
+    "a"
+   ],
+   "image": "images/vowels/a.webp",
+   "imageHiRes": "images/vowels/a.png"
+  },
+  {
+   "id": "vowels/ya",
+   "category": "vowels",
+   "ko": "야",
+   "en": "",
+   "aliases": [
+    "야야"
+   ],
+   "image": "images/vowels/ya.webp",
+   "imageHiRes": "images/vowels/ya.png"
+  },
+  {
+   "id": "vowels/eo",
+   "category": "vowels",
+   "ko": "어",
+   "en": "",
+   "aliases": [
+    "어어"
+   ],
+   "image": "images/vowels/eo.webp",
+   "imageHiRes": "images/vowels/eo.png"
+  },
+  {
+   "id": "vowels/yeo",
+   "category": "vowels",
+   "ko": "여",
+   "en": "",
+   "aliases": [
+    "여여"
+   ],
+   "image": "images/vowels/yeo.webp",
+   "imageHiRes": "images/vowels/yeo.png"
+  },
+  {
+   "id": "vowels/o",
+   "category": "vowels",
+   "ko": "오",
+   "en": "",
+   "aliases": [
+    "오오",
+    "5"
+   ],
+   "image": "images/vowels/o.webp",
+   "imageHiRes": "images/vowels/o.png"
+  },
+  {
+   "id": "vowels/yo",
+   "category": "vowels",
+   "ko": "요",
+   "en": "",
+   "aliases": [
+    "요요"
+   ],
+   "image": "images/vowels/yo.webp",
+   "imageHiRes": "images/vowels/yo.png"
+  },
+  {
+   "id": "vowels/u",
+   "category": "vowels",
+   "ko": "우",
+   "en": "",
+   "aliases": [
+    "우우"
+   ],
+   "image": "images/vowels/u.webp",
+   "imageHiRes": "images/vowels/u.png"
+  },
+  {
+   "id": "vowels/yu",
+   "category": "vowels",
+   "ko": "유",
+   "en": "",
+   "aliases": [
+    "유유",
+    "u"
+   ],
+   "image": "images/vowels/yu.webp",
+   "imageHiRes": "images/vowels/yu.png"
+  },
+  {
+   "id": "vowels/eu",
+   "category": "vowels",
+   "ko": "으",
+   "en": "",
+   "aliases": [
+    "으으"
+   ],
+   "image": "images/vowels/eu.webp",
+   "imageHiRes": "images/vowels/eu.png"
+  },
+  {
+   "id": "vowels/i",
+   "category": "vowels",
+   "ko": "이",
+   "en": "",
+   "aliases": [
+    "이이",
+    "2"
+   ],
+   "image": "images/vowels/i.webp",
+   "imageHiRes": "images/vowels/i.png"
+  },
+  {
+   "id": "numbers/n0",
+   "category": "numbers",
+   "ko": "영",
+   "en": "zero",
+   "aliases": [
+    "공",
+    "제로",
+    "0"
+   ],
+   "image": "images/numbers/n0.webp",
+   "imageHiRes": "images/numbers/n0.png"
+  },
+  {
+   "id": "numbers/n1",
+   "category": "numbers",
+   "ko": "하나",
+   "en": "one",
+   "aliases": [
+    "일",
+    "1",
+    "한개"
+   ],
+   "image": "images/numbers/n1.webp",
+   "imageHiRes": "images/numbers/n1.png"
+  },
+  {
+   "id": "numbers/n2",
+   "category": "numbers",
+   "ko": "둘",
+   "en": "two",
+   "aliases": [
+    "이",
+    "2",
+    "두개"
+   ],
+   "image": "images/numbers/n2.webp",
+   "imageHiRes": "images/numbers/n2.png"
+  },
+  {
+   "id": "numbers/n3",
+   "category": "numbers",
+   "ko": "셋",
+   "en": "three",
+   "aliases": [
+    "삼",
+    "3",
+    "세개",
+    "세"
+   ],
+   "image": "images/numbers/n3.webp",
+   "imageHiRes": "images/numbers/n3.png"
+  },
+  {
+   "id": "numbers/n4",
+   "category": "numbers",
+   "ko": "넷",
+   "en": "four",
+   "aliases": [
+    "사",
+    "4",
+    "네개",
+    "네"
+   ],
+   "image": "images/numbers/n4.webp",
+   "imageHiRes": "images/numbers/n4.png"
+  },
+  {
+   "id": "numbers/n5",
+   "category": "numbers",
+   "ko": "다섯",
+   "en": "five",
+   "aliases": [
+    "오",
+    "5",
+    "다섯개"
+   ],
+   "image": "images/numbers/n5.webp",
+   "imageHiRes": "images/numbers/n5.png"
+  },
+  {
+   "id": "numbers/n6",
+   "category": "numbers",
+   "ko": "여섯",
+   "en": "six",
+   "aliases": [
+    "육",
+    "6",
+    "여섯개"
+   ],
+   "image": "images/numbers/n6.webp",
+   "imageHiRes": "images/numbers/n6.png"
+  },
+  {
+   "id": "numbers/n7",
+   "category": "numbers",
+   "ko": "일곱",
+   "en": "seven",
+   "aliases": [
+    "칠",
+    "7",
+    "일곱개"
+   ],
+   "image": "images/numbers/n7.webp",
+   "imageHiRes": "images/numbers/n7.png"
+  },
+  {
+   "id": "numbers/n8",
+   "category": "numbers",
+   "ko": "여덟",
+   "en": "eight",
+   "aliases": [
+    "팔",
+    "8",
+    "여덜",
+    "여덟개"
+   ],
+   "image": "images/numbers/n8.webp",
+   "imageHiRes": "images/numbers/n8.png"
+  },
+  {
+   "id": "numbers/n9",
+   "category": "numbers",
+   "ko": "아홉",
+   "en": "nine",
+   "aliases": [
+    "구",
+    "9",
+    "아홉개"
+   ],
+   "image": "images/numbers/n9.webp",
+   "imageHiRes": "images/numbers/n9.png"
+  },
+  {
+   "id": "numbers/n10",
+   "category": "numbers",
+   "ko": "열",
+   "en": "ten",
+   "aliases": [
+    "십",
+    "10",
+    "열개"
+   ],
+   "image": "images/numbers/n10.webp",
+   "imageHiRes": "images/numbers/n10.png"
+  },
+  {
+   "id": "alphabet/a",
+   "category": "alphabet",
+   "ko": "에이",
+   "en": "A",
+   "aliases": [
+    "에이",
+    "a",
+    "애이"
+   ],
+   "image": "images/alphabet/a.webp",
+   "imageHiRes": "images/alphabet/a.png"
+  },
+  {
+   "id": "alphabet/b",
+   "category": "alphabet",
+   "ko": "비",
+   "en": "B",
+   "aliases": [
+    "b",
+    "삐",
+    "bee"
+   ],
+   "image": "images/alphabet/b.webp",
+   "imageHiRes": "images/alphabet/b.png"
+  },
+  {
+   "id": "alphabet/c",
+   "category": "alphabet",
+   "ko": "씨",
+   "en": "C",
+   "aliases": [
+    "c",
+    "시",
+    "see"
+   ],
+   "image": "images/alphabet/c.webp",
+   "imageHiRes": "images/alphabet/c.png"
+  },
+  {
+   "id": "alphabet/d",
+   "category": "alphabet",
+   "ko": "디",
+   "en": "D",
+   "aliases": [
+    "d",
+    "띠"
+   ],
+   "image": "images/alphabet/d.webp",
+   "imageHiRes": "images/alphabet/d.png"
+  },
+  {
+   "id": "alphabet/e",
+   "category": "alphabet",
+   "ko": "이",
+   "en": "E",
+   "aliases": [
+    "e"
+   ],
+   "image": "images/alphabet/e.webp",
+   "imageHiRes": "images/alphabet/e.png"
+  },
+  {
+   "id": "alphabet/f",
+   "category": "alphabet",
+   "ko": "에프",
+   "en": "F",
+   "aliases": [
+    "f",
+    "에브"
+   ],
+   "image": "images/alphabet/f.webp",
+   "imageHiRes": "images/alphabet/f.png"
+  },
+  {
+   "id": "alphabet/g",
+   "category": "alphabet",
+   "ko": "쥐",
+   "en": "G",
+   "aliases": [
+    "g",
+    "지",
+    "쥐이"
+   ],
+   "image": "images/alphabet/g.webp",
+   "imageHiRes": "images/alphabet/g.png"
+  },
+  {
+   "id": "alphabet/h",
+   "category": "alphabet",
+   "ko": "에이치",
+   "en": "H",
+   "aliases": [
+    "h",
+    "에치",
+    "에이취"
+   ],
+   "image": "images/alphabet/h.webp",
+   "imageHiRes": "images/alphabet/h.png"
+  },
+  {
+   "id": "alphabet/i",
+   "category": "alphabet",
+   "ko": "아이",
+   "en": "I",
+   "aliases": [
+    "i"
+   ],
+   "image": "images/alphabet/i.webp",
+   "imageHiRes": "images/alphabet/i.png"
+  },
+  {
+   "id": "alphabet/j",
+   "category": "alphabet",
+   "ko": "제이",
+   "en": "J",
+   "aliases": [
+    "j",
+    "재이"
+   ],
+   "image": "images/alphabet/j.webp",
+   "imageHiRes": "images/alphabet/j.png"
+  },
+  {
+   "id": "alphabet/k",
+   "category": "alphabet",
+   "ko": "케이",
+   "en": "K",
+   "aliases": [
+    "k",
+    "캐이"
+   ],
+   "image": "images/alphabet/k.webp",
+   "imageHiRes": "images/alphabet/k.png"
+  },
+  {
+   "id": "alphabet/l",
+   "category": "alphabet",
+   "ko": "엘",
+   "en": "L",
+   "aliases": [
+    "l",
+    "앨",
+    "에르"
+   ],
+   "image": "images/alphabet/l.webp",
+   "imageHiRes": "images/alphabet/l.png"
+  },
+  {
+   "id": "alphabet/m",
+   "category": "alphabet",
+   "ko": "엠",
+   "en": "M",
+   "aliases": [
+    "m",
+    "앰"
+   ],
+   "image": "images/alphabet/m.webp",
+   "imageHiRes": "images/alphabet/m.png"
+  },
+  {
+   "id": "alphabet/n",
+   "category": "alphabet",
+   "ko": "엔",
+   "en": "N",
+   "aliases": [
+    "n",
+    "앤"
+   ],
+   "image": "images/alphabet/n.webp",
+   "imageHiRes": "images/alphabet/n.png"
+  },
+  {
+   "id": "alphabet/o",
+   "category": "alphabet",
+   "ko": "오",
+   "en": "O",
+   "aliases": [
+    "o",
+    "5"
+   ],
+   "image": "images/alphabet/o.webp",
+   "imageHiRes": "images/alphabet/o.png"
+  },
+  {
+   "id": "alphabet/p",
+   "category": "alphabet",
+   "ko": "피",
+   "en": "P",
+   "aliases": [
+    "p",
+    "삐"
+   ],
+   "image": "images/alphabet/p.webp",
+   "imageHiRes": "images/alphabet/p.png"
+  },
+  {
+   "id": "alphabet/q",
+   "category": "alphabet",
+   "ko": "큐",
+   "en": "Q",
+   "aliases": [
+    "q",
+    "규"
+   ],
+   "image": "images/alphabet/q.webp",
+   "imageHiRes": "images/alphabet/q.png"
+  },
+  {
+   "id": "alphabet/r",
+   "category": "alphabet",
+   "ko": "알",
+   "en": "R",
+   "aliases": [
+    "r",
+    "아르"
+   ],
+   "image": "images/alphabet/r.webp",
+   "imageHiRes": "images/alphabet/r.png"
+  },
+  {
+   "id": "alphabet/s",
+   "category": "alphabet",
+   "ko": "에스",
+   "en": "S",
+   "aliases": [
+    "s",
+    "애스"
+   ],
+   "image": "images/alphabet/s.webp",
+   "imageHiRes": "images/alphabet/s.png"
+  },
+  {
+   "id": "alphabet/t",
+   "category": "alphabet",
+   "ko": "티",
+   "en": "T",
+   "aliases": [
+    "t",
+    "띠"
+   ],
+   "image": "images/alphabet/t.webp",
+   "imageHiRes": "images/alphabet/t.png"
+  },
+  {
+   "id": "alphabet/u",
+   "category": "alphabet",
+   "ko": "유",
+   "en": "U",
+   "aliases": [
+    "u",
+    "you"
+   ],
+   "image": "images/alphabet/u.webp",
+   "imageHiRes": "images/alphabet/u.png"
+  },
+  {
+   "id": "alphabet/v",
+   "category": "alphabet",
+   "ko": "브이",
+   "en": "V",
+   "aliases": [
+    "v",
+    "뷔",
+    "비이"
+   ],
+   "image": "images/alphabet/v.webp",
+   "imageHiRes": "images/alphabet/v.png"
+  },
+  {
+   "id": "alphabet/w",
+   "category": "alphabet",
+   "ko": "더블유",
+   "en": "W",
+   "aliases": [
+    "w",
+    "더블류",
+    "떠블유"
+   ],
+   "image": "images/alphabet/w.webp",
+   "imageHiRes": "images/alphabet/w.png"
+  },
+  {
+   "id": "alphabet/x",
+   "category": "alphabet",
+   "ko": "엑스",
+   "en": "X",
+   "aliases": [
+    "x",
+    "액스"
+   ],
+   "image": "images/alphabet/x.webp",
+   "imageHiRes": "images/alphabet/x.png"
+  },
+  {
+   "id": "alphabet/y",
+   "category": "alphabet",
+   "ko": "와이",
+   "en": "Y",
+   "aliases": [
+    "y",
+    "why"
+   ],
+   "image": "images/alphabet/y.webp",
+   "imageHiRes": "images/alphabet/y.png"
+  },
+  {
+   "id": "alphabet/z",
+   "category": "alphabet",
+   "ko": "지",
+   "en": "Z",
+   "aliases": [
+    "z",
+    "제트",
+    "즤",
+    "zee",
+    "zed"
+   ],
+   "image": "images/alphabet/z.webp",
+   "imageHiRes": "images/alphabet/z.png"
   }
  ],
  "roundSizeOptions": [
