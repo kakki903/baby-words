@@ -262,7 +262,7 @@ function renderHome() {
   $('#cats').style.gap = cats.length < 3 ? '72px' : '40px';
 }
 function goHome(talk = true) {
-  cancelAutoNext(); game.loop++; hush(); stopListening();
+  cancelAutoNext(); game.loop++; hush(); hear.stop(); stopListening();
   renderHome(); show('home');
   if (talk) say('뭐랑 놀까?');
 }
@@ -306,72 +306,124 @@ function setListening(on) {
   $('#screen-quiz').classList.toggle('listening', on);
 }
 function onQuiz() { return !$('#screen-quiz').hidden; }
+/* ---------- continuous listener for the quiz ----------
+   One recognition session stays open for the whole picture (continuous mode).
+   If Safari ends it anyway, it is restarted quietly in the background while the
+   screen keeps showing "listening", so the child never sees it switch off and on. */
+const hear = {
+  rec: null, active: false, word: null, muted: false, ignoreBelow: 0, seen: 0,
+  handled: new Set(), settleTimer: null, restarts: [], lastHeard: 0, idleTimer: null,
+  start(word) {
+    this.word = word; this.handled.clear(); this.ignoreBelow = 0; this.seen = 0; this.muted = false;
+    this.lastHeard = Date.now();
+    if (!SR) { $('#heard').textContent = '이 브라우저는 음성 인식을 지원하지 않아요. 아이가 말하면 "맞았어요"를 눌러 주세요.'; return; }
+    this.active = true; setListening(true);
+    if (!this.rec) this.open();
+    this.watchIdle();
+  },
+  open() {
+    const rec = new SR();
+    rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+    rec.onresult = (e) => this.onResult(rec, e);
+    rec.onerror = (e) => { rec._err = e.error; };
+    rec.onend = () => this.onEnd(rec);
+    this.rec = rec; this.handled.clear(); this.ignoreBelow = 0; this.seen = 0;
+    try { rec.start(); } catch { rec._err = 'start-failed'; setTimeout(() => this.onEnd(rec), 0); }
+  },
+  onEnd(rec) {
+    if (rec !== this.rec) return;
+    this.rec = null; clearTimeout(this.settleTimer);
+    if (!this.active) return;
+    // a session that ends mid-word: judge what was heard so far instead of dropping it
+    const pending = this.pending; this.pending = null;
+    if (pending && !this.muted) { wrong(pending); if (!this.active) return; }
+    const err = rec._err;
+    if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(err)) {
+      this.stop();
+      $('#heard').textContent = '마이크를 쓸 수 없어요. 노란 마이크 버튼을 눌러 주세요. (계속 안 되면 설정 > 앱 > Safari > 마이크 확인)';
+      return;
+    }
+    // quiet restart; back off a little if Safari keeps ending it right away
+    const now = Date.now();
+    this.restarts = this.restarts.filter((t) => now - t < 5000); this.restarts.push(now);
+    setTimeout(() => { if (this.active && !this.rec) this.open(); }, this.restarts.length > 4 ? 1200 : 120);
+  },
+  onResult(rec, e) {
+    if (rec !== this.rec || !this.active) return;
+    this.seen = Math.max(this.seen, e.results.length);
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (i < this.ignoreBelow || this.handled.has(i)) continue;
+      const r = e.results[i];
+      const alts = [];
+      for (let j = 0; j < r.length; j++) { const t = (r[j].transcript || '').trim(); if (t) alts.push(t); }
+      if (!alts.length) continue;
+      if (this.muted) continue;
+      this.lastHeard = Date.now();
+      const clean = alts.filter((t) => !isOwnEcho(t));
+      if (clean.length) $('#heard').textContent = '들린 말: ' + clean.slice(0, 3).join(', ');
+      if (isCorrect(clean, this.word)) { this.handled.add(i); return correct(); }
+      clearTimeout(this.settleTimer); this.pending = null;
+      if (r.isFinal) { this.handled.add(i); if (clean.length) wrong(clean); return; }
+      if (clean.length) this.pending = clean;
+      // Safari sometimes never marks a result final in continuous mode: settle it after a pause
+      this.settleTimer = setTimeout(() => {
+        if (!this.active || this.muted || this.handled.has(i)) return;
+        this.handled.add(i); this.pending = null; if (clean.length) wrong(clean);
+      }, 1600);
+    }
+  },
+  // ignore everything heard while the app itself is talking
+  mute() { this.muted = true; this.pending = null; clearTimeout(this.settleTimer); },
+  unmute() { if (!this.active) return; this.ignoreBelow = this.seen; this.muted = false; this.lastHeard = Date.now(); },
+  watchIdle() {
+    clearInterval(this.idleTimer);
+    this.idleTimer = setInterval(() => {
+      if (!this.active) return clearInterval(this.idleTimer);
+      if (Date.now() - this.lastHeard > 90000) { this.stop(); } // 1분 30초 동안 조용하면 쉬기 (마이크 버튼으로 다시)
+    }, 5000);
+  },
+  stop() {
+    this.active = false; this.muted = false; this.pending = null; clearTimeout(this.settleTimer); clearInterval(this.idleTimer);
+    setListening(false);
+    const rec = this.rec; this.rec = null;
+    if (rec) { try { rec.abort(); } catch {} }
+  },
+};
+async function speakWhileListening(...parts) {
+  const my = game.loop;
+  hear.mute();
+  await say(...parts);
+  await sleep(500); // let the room go quiet before listening again
+  if (my === game.loop && onQuiz()) hear.unmute();
+}
+
+function onQuiz() { return !$('#screen-quiz').hidden; }
 function showQuestion() {
   const w = game.words[game.i];
-  game.attempts = 0;
-  const my = ++game.loop; stopListening();
+  game.attempts = 0; game.loop++;
+  hush();
   show('quiz');
-  setListening(false);
   $('#quiz-title').textContent = '';
-  $('#heard').textContent = SR ? '' : '이 브라우저는 음성 인식을 지원하지 않아요. 아이가 말하면 "맞았어요"를 눌러 주세요.';
+  $('#heard').textContent = '';
   const img = $('#quiz-img'); img.src = w.image; img.alt = '';
   const wrap = $('#quiz-img-wrap'); wrap.classList.remove('pop', 'shake'); void wrap.offsetWidth; wrap.classList.add('pop');
   renderSyllables(w, 0);
   renderProgress($('#progress'));
-  say(400, '이게 뭘까?').then(() => { if (my === game.loop && onQuiz()) autoListen(true); });
+  hear.start(w); // listen right away: no waiting for a spoken prompt
 }
 // what the app itself says; if the mic picks it up, ignore it
 const OWN_PROMPTS = ['이게뭘까', '다시해볼까', '말해볼까', '뭐랑놀까'];
 const isOwnEcho = (t) => { const n = norm(t); return OWN_PROMPTS.some((p) => n.includes(p)); };
 
-/* 그림이 나오면 버튼 없이 바로 듣기 시작하고, 끝나면 다시 듣는다 */
-async function autoListen(chime = false) {
-  const my = ++game.loop;
-  const w = game.words[game.i];
-  let silent = 0;
-  if (chime) sfx.ding();
-  while (my === game.loop && onQuiz()) {
-    game.busy = true; setListening(true);
-    const r = await listen(w);
-    game.busy = false; setListening(false);
-    if (my !== game.loop || !onQuiz()) return;
-    const alts = r.alts.filter((t) => !isOwnEcho(t));
-    if (alts.length) $('#heard').textContent = '들린 말: ' + alts.slice(0, 3).join(', ');
-    if (r.matched || isCorrect(alts, w)) return correct();
-    if (!alts.length) {
-      if (['not-allowed', 'service-not-allowed', 'unsupported', 'start-failed', 'audio-capture'].includes(r.error)) {
-        $('#heard').textContent = r.error === 'unsupported'
-          ? '이 화면에서는 음성 인식을 쓸 수 없어요. Safari에서 열어 보세요.'
-          : '자동으로 듣지 못했어요. 마이크 버튼을 눌러 주세요. (계속 안 되면 설정 > 앱 > Safari > 마이크 확인)';
-        return; // idle: the yellow mic button starts listening again
-      }
-      silent++;
-      if (silent === 2 || silent === 4) {
-        await say('말해볼까?');
-        if (my !== game.loop) return;
-      }
-      if (silent >= 6) return; // about 30 seconds of quiet: rest until the mic is tapped
-      await sleep(150);
-      continue;
-    }
-    silent = 0;
-    const goOn = await wrong(my);
-    if (!goOn) return;
-  }
-}
 function onMic() {
-  audio(); hush();
-  if (game.busy) return; // already listening
-  autoListen(true);
+  audio();
+  if (hear.active) return;
+  hush(); hear.start(game.words[game.i]);
 }
-function pauseAndSay(...parts) {
-  const my = ++game.loop; stopListening();
-  return say(...parts).then(() => { if (my === game.loop && onQuiz()) autoListen(); });
-}
-async function wrong(my) {
+function wrong() {
   const w = game.words[game.i];
   game.attempts++;
-  if (game.attempts >= 3) { revealAnswer(); return false; }
+  if (game.attempts >= 3) { revealAnswer(); return; }
   const syl = syllables(w.ko);
   const reveal = syl.length === 1 ? (game.attempts >= 2 ? 1 : 0) : Math.min(game.attempts, syl.length - 1);
   renderSyllables(w, reveal);
@@ -379,8 +431,7 @@ async function wrong(my) {
   const t = $('#quiz-title'); t.textContent = ''; void t.offsetWidth; t.textContent = hint ? hint + '…?' : '다시 해볼까?';
   const wrap = $('#quiz-img-wrap'); wrap.classList.remove('shake', 'pop'); void wrap.offsetWidth; wrap.classList.add('shake');
   sfx.boing();
-  await say(300, '다시 해볼까?', ...(hint ? [300, hint + '?'] : []));
-  return my === game.loop && onQuiz();
+  speakWhileListening(200, '다시 해볼까?', ...(hint ? [200, hint + '?'] : []));
 }
 function fillAnswer(w) {
   $('#answer-img').src = w.image;
@@ -419,7 +470,7 @@ function startAutoNext() {
   autoNextTimer = setTimeout(() => { autoNextTimer = null; if (my === game.i && !$('#screen-answer').hidden) next(); }, sec * 1000);
 }
 async function correct() {
-  game.loop++; hush(); stopListening();
+  game.loop++; hush(); hear.stop();
   const w = game.words[game.i];
   game.results[game.i] = true;
   fillAnswer(w);
@@ -434,7 +485,7 @@ async function correct() {
   if (my === game.i && !scr.hidden) readAnswer(w, my);
 }
 async function revealAnswer() {
-  game.loop++; hush(); stopListening();
+  game.loop++; hush(); hear.stop();
   const w = game.words[game.i];
   game.results[game.i] = false;
   fillAnswer(w);
@@ -467,8 +518,8 @@ function finish() {
 
 /* quiz controls */
 $('#btn-mic').addEventListener('click', onMic);
-$('#btn-replay').addEventListener('click', () => pauseAndSay('이게 뭘까?'));
-$('#quiz-img-wrap').addEventListener('click', () => pauseAndSay('이게 뭘까?'));
+$('#btn-replay').addEventListener('click', () => speakWhileListening('이게 뭘까?'));
+$('#quiz-img-wrap').addEventListener('click', () => speakWhileListening('이게 뭘까?'));
 $('#btn-home').addEventListener('click', () => goHome());
 $('#btn-home2').addEventListener('click', () => goHome());
 $('#btn-parent-ok').addEventListener('click', () => correct());
@@ -517,7 +568,7 @@ function renderSettings() {
     `버전 ${APP_VERSION}`,
   ].join(' · ');
 }
-function openSettings() { game.loop++; stopListening(); hush(); loadVoices(); renderSettings(); show('settings'); }
+function openSettings() { game.loop++; hear.stop(); stopListening(); hush(); loadVoices(); renderSettings(); show('settings'); }
 $('#btn-close-settings').addEventListener('click', () => goHome(false));
 $('#set-cats').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -573,7 +624,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });
