@@ -14,6 +14,10 @@
   "vehicles": {
    "ko": "탈것",
    "en": "Vehicles"
+  },
+  "dinosaurs": {
+   "ko": "공룡",
+   "en": "Dinosaurs"
   }
  },
  "words": [
@@ -977,6 +981,133 @@
    ],
    "image": "images/vehicles/tricycle.webp",
    "imageHiRes": "images/vehicles/tricycle.png"
+  },
+  {
+   "id": "dinosaurs/tyrannosaurus",
+   "category": "dinosaurs",
+   "ko": "티라노사우루스",
+   "en": "T-rex",
+   "aliases": [
+    "티라노",
+    "티렉스",
+    "티라노사우르스"
+   ],
+   "image": "images/dinosaurs/tyrannosaurus.webp",
+   "imageHiRes": "images/dinosaurs/tyrannosaurus.png"
+  },
+  {
+   "id": "dinosaurs/triceratops",
+   "category": "dinosaurs",
+   "ko": "트리케라톱스",
+   "en": "triceratops",
+   "aliases": [
+    "트리케라",
+    "트리케라톱",
+    "트리케라톱스야"
+   ],
+   "image": "images/dinosaurs/triceratops.webp",
+   "imageHiRes": "images/dinosaurs/triceratops.png"
+  },
+  {
+   "id": "dinosaurs/brachiosaurus",
+   "category": "dinosaurs",
+   "ko": "브라키오사우루스",
+   "en": "brachiosaurus",
+   "aliases": [
+    "브라키오",
+    "브라키오사우르스"
+   ],
+   "image": "images/dinosaurs/brachiosaurus.webp",
+   "imageHiRes": "images/dinosaurs/brachiosaurus.png"
+  },
+  {
+   "id": "dinosaurs/stegosaurus",
+   "category": "dinosaurs",
+   "ko": "스테고사우루스",
+   "en": "stegosaurus",
+   "aliases": [
+    "스테고",
+    "스테고사우르스"
+   ],
+   "image": "images/dinosaurs/stegosaurus.webp",
+   "imageHiRes": "images/dinosaurs/stegosaurus.png"
+  },
+  {
+   "id": "dinosaurs/velociraptor",
+   "category": "dinosaurs",
+   "ko": "벨로키랍토르",
+   "en": "velociraptor",
+   "aliases": [
+    "랩터",
+    "랍토르",
+    "벨로시랩터",
+    "벨로키랩터",
+    "벨로시랍토르"
+   ],
+   "image": "images/dinosaurs/velociraptor.webp",
+   "imageHiRes": "images/dinosaurs/velociraptor.png"
+  },
+  {
+   "id": "dinosaurs/pteranodon",
+   "category": "dinosaurs",
+   "ko": "프테라노돈",
+   "en": "pteranodon",
+   "aliases": [
+    "프테라",
+    "익룡",
+    "테라노돈"
+   ],
+   "image": "images/dinosaurs/pteranodon.webp",
+   "imageHiRes": "images/dinosaurs/pteranodon.png"
+  },
+  {
+   "id": "dinosaurs/ankylosaurus",
+   "category": "dinosaurs",
+   "ko": "안킬로사우루스",
+   "en": "ankylosaurus",
+   "aliases": [
+    "안킬로",
+    "안킬로사우르스"
+   ],
+   "image": "images/dinosaurs/ankylosaurus.webp",
+   "imageHiRes": "images/dinosaurs/ankylosaurus.png"
+  },
+  {
+   "id": "dinosaurs/pachycephalosaurus",
+   "category": "dinosaurs",
+   "ko": "파키케팔로사우루스",
+   "en": "pachycephalosaurus",
+   "aliases": [
+    "파키",
+    "파키케팔로",
+    "박치기공룡"
+   ],
+   "image": "images/dinosaurs/pachycephalosaurus.webp",
+   "imageHiRes": "images/dinosaurs/pachycephalosaurus.png"
+  },
+  {
+   "id": "dinosaurs/spinosaurus",
+   "category": "dinosaurs",
+   "ko": "스피노사우루스",
+   "en": "spinosaurus",
+   "aliases": [
+    "스피노",
+    "스피노사우르스"
+   ],
+   "image": "images/dinosaurs/spinosaurus.webp",
+   "imageHiRes": "images/dinosaurs/spinosaurus.png"
+  },
+  {
+   "id": "dinosaurs/diplodocus",
+   "category": "dinosaurs",
+   "ko": "디플로도쿠스",
+   "en": "diplodocus",
+   "aliases": [
+    "디플로",
+    "디플로도커스"
+   ],
+   "image": "images/dinosaurs/diplodocus.webp",
+   "imageHiRes": "images/dinosaurs/diplodocus.png"
   }
  ],
  "roundSizeOptions": [

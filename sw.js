@@ -1,5 +1,5 @@
 /* 아기 단어 놀이 service worker: offline cache */
-const VERSION = 'bw-v1.6.0';
+const VERSION = 'bw-v1.7.0';
 const SHELL = [
   "./",
   "index.html",
@@ -99,7 +99,17 @@ const SHELL = [
   "images/vehicles/hot_air_balloon.webp",
   "images/vehicles/tow_truck.webp",
   "images/vehicles/cable_car.webp",
-  "images/vehicles/tricycle.webp"
+  "images/vehicles/tricycle.webp",
+  "images/dinosaurs/tyrannosaurus.webp",
+  "images/dinosaurs/triceratops.webp",
+  "images/dinosaurs/brachiosaurus.webp",
+  "images/dinosaurs/stegosaurus.webp",
+  "images/dinosaurs/velociraptor.webp",
+  "images/dinosaurs/pteranodon.webp",
+  "images/dinosaurs/ankylosaurus.webp",
+  "images/dinosaurs/pachycephalosaurus.webp",
+  "images/dinosaurs/spinosaurus.webp",
+  "images/dinosaurs/diplodocus.webp"
 ];
 
 self.addEventListener('install', (e) => {

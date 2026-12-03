@@ -19,6 +19,7 @@
   --animals: #FFB36B;   --animals-tint: #FFF0E0;
   --fruits: #FF8FAE;    --fruits-tint: #FFEAF0;
   --vehicles: #6FB3F2;  --vehicles-tint: #E8F3FD;
+  --dinosaurs: #7DCB8A; --dinosaurs-tint: #E9F7EC;
 
   --shadow-sm: 0 1px 2px rgba(61, 52, 64, .05), 0 4px 12px rgba(61, 52, 64, .06);
   --shadow-md: 0 2px 4px rgba(61, 52, 64, .04), 0 14px 34px -10px rgba(61, 52, 64, .18);
@@ -118,6 +119,13 @@ button:active:not(:disabled) { transform: scale(.93); }
 .cat span::after { content: ''; display: block; width: 36px; height: 7px; border-radius: 4px; margin: 10px auto 0; background: var(--c); }
 .cat[data-cat="fruits"] { --c: var(--fruits); --t: var(--fruits-tint); }
 .cat[data-cat="vehicles"] { --c: var(--vehicles); --t: var(--vehicles-tint); }
+.cat[data-cat="dinosaurs"] { --c: var(--dinosaurs); --t: var(--dinosaurs-tint); }
+.cat:nth-child(4) { animation-delay: .21s; }
+/* four categories: slightly smaller cards so they fit the 1180px stage */
+.cats.four .cat { width: 254px; height: 380px; border-radius: 46px; padding-top: 34px; }
+.cats.four .cat .art { width: 200px; height: 200px; border-radius: 56px; }
+.cats.four .cat img { width: 180px; height: 180px; }
+.cats.four .cat span { font-size: 44px; margin-top: 26px; }
 .lock {
   position: absolute; right: 36px; top: 36px; width: 64px; height: 64px; border-radius: 50%;
   display: grid; place-items: center; color: var(--ink); opacity: .22; font-size: 26px;

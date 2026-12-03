@@ -25,7 +25,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bw.' + k, JSON.stringify(v)); } catch {} },
 };
-const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4 };
+const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true, dinosaurs: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4 };
 const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
 settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats || {});
 if (![5, 10].includes(Number(settings.count))) settings.count = 5; // 3 was removed
@@ -33,7 +33,7 @@ const saveSettings = () => store.set('settings', settings);
 
 /* ---------- data ---------- */
 let DATA = null;
-const CAT_COVER = { animals: 'images/animals/dog.webp', fruits: 'images/fruits/apple.webp', vehicles: 'images/vehicles/car.webp' };
+const CAT_COVER = { animals: 'images/animals/dog.webp', fruits: 'images/fruits/apple.webp', vehicles: 'images/vehicles/car.webp', dinosaurs: 'images/dinosaurs/tyrannosaurus.webp' };
 
 /* ---------- sound effects (Web Audio) ---------- */
 let actx = null;
@@ -259,7 +259,8 @@ function renderHome() {
   const cats = Object.keys(DATA.categories).filter((c) => settings.cats[c]);
   $('#cats').innerHTML = cats.map((c) =>
     `<button class="cat" data-cat="${c}"><div class="art"><img src="${CAT_COVER[c]}" alt=""></div><span>${DATA.categories[c].ko}</span></button>`).join('');
-  $('#cats').style.gap = cats.length < 3 ? '72px' : '40px';
+  $('#cats').style.gap = cats.length < 3 ? '72px' : cats.length > 3 ? '28px' : '40px';
+  $('#cats').classList.toggle('four', cats.length > 3);
 }
 function goHome(talk = true) {
   cancelAutoNext(); game.loop++; hush(); hear.stop(); stopListening();
@@ -439,6 +440,10 @@ function fillAnswer(w) {
   ko.textContent = w.ko; en.textContent = w.en;
   ko.classList.toggle('long', syllables(w.ko).length >= 4);
   en.classList.toggle('long', w.en.length >= 9);
+  // very long names (파키케팔로사우루스) shrink to fit the 560px answer column
+  const kn = syllables(w.ko).length;
+  ko.style.fontSize = kn > 5 ? Math.min(104, Math.floor(540 / (kn * 0.8))) + 'px' : '';
+  en.style.fontSize = w.en.length > 11 ? Math.min(60, Math.floor(540 / (w.en.length * 0.56))) + 'px' : '';
   ko.classList.remove('show'); en.classList.remove('show');
   $('#btn-next').classList.remove('bounce'); cancelAutoNext();
 }
