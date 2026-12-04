@@ -79,7 +79,7 @@ const sfx = {
     }
   },
   // 스티커 받기: 뾰로롱 올라가는 소리, 붙을 때 톡
-  sparkle() { tone(320, 0, 0.22, { to: 980, type: 'triangle', gain: 0.12 }); [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, 0.45 + i * 0.07, 0.22, { gain: 0.12 })); tone(660, 0.95, 0.12, { to: 240, gain: 0.2 }); },
+  sparkle() { tone(320, 0, 0.2, { to: 980, type: 'triangle', gain: 0.14 }); tone(660, 0.36, 0.12, { to: 240, gain: 0.22 }); [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, 0.4 + i * 0.06, 0.22, { gain: 0.13 })); },
   swoosh() { tone(700, 0, 0.35, { to: 1800, type: 'triangle', gain: 0.08 }); tone(1568, 0.38, 0.25, { gain: 0.14 }); },
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.3)); tone(1047, 0.6, 0.8, { gain: 0.3 }); },
 };
@@ -540,7 +540,7 @@ function next() {
 }
 function finish() {
   show('done');
-  const cat = game.cat, my = ++game.loop;
+  const cat = game.cat; game.loop++;
   const count = stickerBook.add(cat); // 끝까지 하면 오늘 날짜에 이 테마 스티커
   updateCalBadges();
   stars($('#stars-done'), STARS_DONE);
@@ -550,10 +550,9 @@ function finish() {
   st.classList.toggle('many', list.length > 5);
   st.innerHTML = list.map((w, k) =>
     `<button class="sticker" data-k="${game.words.indexOf(w)}" style="animation-delay:${0.3 + k * 0.15}s"><img src="${w.image}" alt=""></button>`).join('');
-  sfx.fanfare(); sfx.clap(1.4);
-  Promise.all([say(900, '다 했어요!', 200, '잘했어요!'), sleep(2000)]).then(() => {
-    if (my === game.loop && !$('#screen-done').hidden) giveSticker(cat, count);
-  });
+  // the sticker pops right away with its own sound; fanfare plays under it
+  sfx.clap(1.2); setTimeout(() => sfx.fanfare(), 700);
+  giveSticker(cat, count);
 }
 
 /* quiz controls */
@@ -620,15 +619,15 @@ async function giveSticker(cat, count) {
   $('#sg-confetti').innerHTML = Array.from({ length: 34 }, (_, i) => {
     const a = (i / 34) * Math.PI * 2 + Math.random() * 0.3, d = 220 + Math.random() * 260;
     const shape = i % 3 === 0 ? 'round' : i % 3 === 1 ? 'strip' : '';
-    return `<i class="${shape}" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d * 0.8)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${COLORS[i % COLORS.length]};animation-delay:${(0.5 + Math.random() * 0.15).toFixed(2)}s"></i>`;
+    return `<i class="${shape}" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d * 0.8)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${COLORS[i % COLORS.length]};animation-delay:${(0.28 + Math.random() * 0.12).toFixed(2)}s"></i>`;
   }).join('');
   fly.getAnimations().forEach((a) => a.cancel());
   ov.classList.remove('out'); ov.hidden = false;
   sfx.sparkle();
   const name = childName();
-  say(700, (name ? callName(name) + ', ' : '') + (count > 1 ? `${catKo(cat)} 스티커 또 받았어!` : `${catKo(cat)} 스티커 받았어!`));
+  say(250, '다 했어요!', 150, (name ? callName(name) + ', ' : '') + (count > 1 ? `${catKo(cat)} 스티커 또 받았어!` : `${catKo(cat)} 스티커 받았어!`));
   // tap anywhere to skip the wait
-  await new Promise((r) => { const t = setTimeout(r, 3600); ov._skip = () => { clearTimeout(t); r(); }; });
+  await new Promise((r) => { const t = setTimeout(r, 3800); ov._skip = () => { clearTimeout(t); r(); }; });
   ov._skip = null;
   const target = $('#btn-done-cal');
   if (my === game.loop && !$('#screen-done').hidden) {
@@ -896,7 +895,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });

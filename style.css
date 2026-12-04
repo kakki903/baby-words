@@ -341,7 +341,7 @@ button:active:not(:disabled) { transform: scale(.93); }
 #sticker-get {
   position: absolute; inset: 0; z-index: 30; overflow: hidden;
   background: radial-gradient(circle at 50% 44%, rgba(255,249,243,.9), rgba(255,236,214,.86) 45%, rgba(61,52,64,.4));
-  animation: sgIn .35s ease-out both;
+  animation: sgIn .15s ease-out both;
 }
 #sticker-get[hidden] { display: none; }
 @keyframes sgIn { from { opacity: 0; } }
@@ -351,14 +351,14 @@ button:active:not(:disabled) { transform: scale(.93); }
   position: absolute; left: 590px; top: 360px; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%;
   background: repeating-conic-gradient(rgba(255,214,102,.5) 0 9deg, transparent 9deg 22.5deg);
   -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%);
-  animation: raysIn .7s ease-out .3s both, spin 16s linear infinite;
+  animation: raysIn .5s ease-out .1s both, spin 16s linear infinite;
 }
 @keyframes raysIn { from { opacity: 0; scale: .4; } }
 @keyframes spin { to { rotate: 360deg; } }
 .sg-fly { position: absolute; left: 590px; top: 360px; width: 360px; height: 360px; margin: -180px 0 0 -180px; }
-.sg-sticker { width: 100%; height: 100%; filter: drop-shadow(0 22px 26px rgba(61,52,64,.28)); animation: sgDrop 1.05s var(--spring) both, sgWiggle 2.2s ease-in-out 1.2s infinite; }
+.sg-sticker { width: 100%; height: 100%; filter: drop-shadow(0 22px 26px rgba(61,52,64,.28)); animation: sgDrop .62s var(--spring) both, sgWiggle 2.2s ease-in-out .8s infinite; }
 @keyframes sgDrop {
-  0% { transform: translateY(-560px) rotate(-220deg) scale(.35); }
+  0% { transform: translateY(-420px) rotate(-200deg) scale(.4); }
   55% { transform: translateY(26px) rotate(12deg) scale(1.14, .9); }
   75% { transform: translateY(-10px) rotate(-5deg) scale(.96, 1.04); }
   100% { transform: none; }
@@ -379,7 +379,7 @@ button:active:not(:disabled) { transform: scale(.93); }
 .sg-label {
   position: absolute; left: 0; right: 0; top: 590px; margin: 0 auto; width: max-content;
   padding: 12px 40px 16px; border-radius: 44px; background: #fff; font-size: 62px; letter-spacing: -1px; color: var(--ink);
-  box-shadow: var(--shadow-md); animation: pop .5s var(--spring) .75s both;
+  box-shadow: var(--shadow-md); animation: pop .45s var(--spring) .35s both;
 }
 
 /* calendar */
