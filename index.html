@@ -42,6 +42,7 @@
 
   <!-- 1. 시작 · 카테고리 고르기 -->
   <section class="screen" id="screen-home" hidden>
+    <button class="round-btn tl cal-btn" id="btn-calendar" aria-label="스티커 달력"><svg viewBox="0 0 24 24" class="ico"><use href="#i-cal"/></svg><b class="cal-badge" id="cal-badge-home" hidden></b></button>
     <h1 class="title">뭐랑 놀까?</h1>
     <div class="cats" id="cats"></div>
     <button class="lock" id="btn-lock" aria-label="부모 설정 (3초 길게 누르기)">
@@ -93,7 +94,38 @@
     <div class="stickers" id="stickers"></div>
     <div class="done-btns">
       <button class="big-btn again" id="btn-again" aria-label="한 번 더"><svg viewBox="0 0 24 24" class="ico"><use href="#i-again"/></svg></button>
+      <button class="big-btn calendar cal-btn" id="btn-done-cal" aria-label="스티커 달력"><svg viewBox="0 0 24 24" class="ico"><use href="#i-cal"/></svg><b class="cal-badge" id="cal-badge-done" hidden></b></button>
       <button class="big-btn gohome" id="btn-done-home" aria-label="처음으로"><svg viewBox="0 0 24 24" class="ico"><use href="#i-home"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 스티커 받기 -->
+  <div id="sticker-get" hidden>
+    <div class="sg-rays"></div>
+    <div class="sg-confetti" id="sg-confetti"></div>
+    <div class="sg-fly" id="sg-fly"><div class="sg-sticker" id="sg-sticker"></div></div>
+    <div class="sg-label" id="sg-label"></div>
+  </div>
+
+  <!-- 8. 스티커 달력 -->
+  <section class="screen" id="screen-calendar" hidden>
+    <button class="round-btn tl" id="btn-cal-home" aria-label="처음으로"><svg viewBox="0 0 24 24" class="ico"><use href="#i-home"/></svg></button>
+    <h1 class="cal-title" id="cal-title">스티커 달력</h1>
+    <div class="cal-month">
+      <button class="cal-arrow" id="cal-prev" aria-label="지난달"><svg viewBox="0 0 24 24" class="ico"><use href="#i-arrow"/></svg></button>
+      <span id="cal-month"></span>
+      <button class="cal-arrow fwd" id="cal-next" aria-label="다음 달"><svg viewBox="0 0 24 24" class="ico"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="cal-sum" id="cal-sum"></div>
+    <div class="cal-week"><b>일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b>토</b></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-modal" id="cal-modal" hidden>
+      <div class="cal-card" role="dialog" aria-modal="true">
+        <button class="close" id="cal-modal-close" aria-label="닫기"><svg viewBox="0 0 24 24" class="ico"><use href="#i-close"/></svg></button>
+        <h2 id="cal-modal-title"></h2>
+        <div class="cal-modal-sub" id="cal-modal-sub"></div>
+        <div class="cal-modal-list" id="cal-modal-list"></div>
+      </div>
     </div>
   </section>
 
@@ -102,6 +134,10 @@
     <h1 class="settings-title">부모 설정</h1>
     <button class="close" id="btn-close-settings" aria-label="닫기"><svg viewBox="0 0 24 24" class="ico"><use href="#i-close"/></svg></button>
     <div class="settings">
+      <div class="row">
+        <div><div class="label">아이 이름</div><div class="sub">스티커를 줄 때 이름을 불러 줘요 (안 써도 돼요)</div></div>
+        <input class="name-input" id="set-name" type="text" maxlength="10" placeholder="예: 지우" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
       <div class="row">
         <div><div class="label">카테고리</div><div class="sub">아이에게 보여줄 놀이</div></div>
         <div class="chips" id="set-cats"></div>
@@ -138,6 +174,14 @@
         <div><div class="label">마이크 확인</div><div class="sub" id="mic-test-out">소리가 잘 들리는지 테스트</div></div>
         <button class="btn-sec" id="btn-mic-test">테스트하기</button>
       </div>
+      <div class="row">
+        <div><div class="label">스티커 백업</div><div class="sub" id="backup-sub">스티커는 이 iPad에만 저장돼요. 기기를 바꾸거나 앱을 다시 설치할 때 코드로 옮겨요</div></div>
+        <div class="btn-pair"><button class="btn-sec" id="btn-backup">백업 코드 만들기</button><button class="btn-sec ghost" id="btn-restore">코드로 복원</button></div>
+      </div>
+      <div class="row backup-panel" id="backup-panel" hidden>
+        <textarea id="backup-code" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="bp-side"><button class="btn-sec" id="btn-backup-act"></button><div class="sub" id="backup-msg"></div></div>
+      </div>
       <div class="row info">
         <div class="sub" id="support-info"></div>
       </div>
@@ -155,9 +199,11 @@
   <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol>
   <symbol id="i-again" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></g></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g><path d="M12 12.2l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#FF8FAE"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFD666" stroke="#F5B92E" stroke-width="1" stroke-linejoin="round"/></symbol>
 </svg>
 
+<script src="stickers.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

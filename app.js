@@ -6,8 +6,9 @@ const stage = $('#stage');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- layout: scale the 1180×820 design stage ---------- */
+let stageScale = 1;
 function fit() {
-  const s = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+  const s = stageScale = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   stage.style.transformOrigin = 'center center';
   stage.style.left = '50%';
@@ -25,7 +26,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bw.' + k, JSON.stringify(v)); } catch {} },
 };
-const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true, dinosaurs: true, colors: true, numbers: true, consonants: true, vowels: true, alphabet: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4 };
+const DEFAULTS = { cats: { animals: true, fruits: true, vehicles: true, dinosaurs: true, colors: true, numbers: true, consonants: true, vowels: true, alphabet: true }, match: 'lenient', en: true, rate: 'normal', count: 5, advance: 4, childName: '' };
 const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
 settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats || {});
 if (![5, 10].includes(Number(settings.count))) settings.count = 5; // 3 was removed
@@ -77,6 +78,9 @@ const sfx = {
       src.start(a.currentTime + 0.7 + at);
     }
   },
+  // 스티커 받기: 뾰로롱 올라가는 소리, 붙을 때 톡
+  sparkle() { tone(320, 0, 0.22, { to: 980, type: 'triangle', gain: 0.12 }); [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, 0.45 + i * 0.07, 0.22, { gain: 0.12 })); tone(660, 0.95, 0.12, { to: 240, gain: 0.2 }); },
+  swoosh() { tone(700, 0, 0.35, { to: 1800, type: 'triangle', gain: 0.08 }); tone(1568, 0.38, 0.25, { gain: 0.14 }); },
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.3)); tone(1047, 0.6, 0.8, { gain: 0.3 }); },
 };
 
@@ -290,7 +294,8 @@ function renderHome() {
 }
 function goHome(talk = true) {
   cancelAutoNext(); game.loop++; hush(); hear.stop(); stopListening();
-  renderHome(); show('home');
+  $('#sticker-get').hidden = true; $('#cal-modal').hidden = true;
+  renderHome(); updateCalBadges(); show('home');
   if (talk) say('뭐랑 놀까?');
 }
 $('#cats').addEventListener('click', (e) => {
@@ -535,6 +540,9 @@ function next() {
 }
 function finish() {
   show('done');
+  const cat = game.cat, my = ++game.loop;
+  const count = stickerBook.add(cat); // 끝까지 하면 오늘 날짜에 이 테마 스티커
+  updateCalBadges();
   stars($('#stars-done'), STARS_DONE);
   const got = game.words.filter((_, k) => game.results[k]);
   const list = got.length ? got : game.words;
@@ -543,7 +551,9 @@ function finish() {
   st.innerHTML = list.map((w, k) =>
     `<button class="sticker" data-k="${game.words.indexOf(w)}" style="animation-delay:${0.3 + k * 0.15}s"><img src="${w.image}" alt=""></button>`).join('');
   sfx.fanfare(); sfx.clap(1.4);
-  say(900, '다 했어요!', 200, '잘했어요!');
+  Promise.all([say(900, '다 했어요!', 200, '잘했어요!'), sleep(2000)]).then(() => {
+    if (my === game.loop && !$('#screen-done').hidden) giveSticker(cat, count);
+  });
 }
 
 /* quiz controls */
@@ -568,6 +578,216 @@ $('#stickers').addEventListener('click', (e) => {
   const b = e.target.closest('.sticker'); if (!b) return;
   const w = game.words[+b.dataset.k];
   say(w.ko + '!', ...(settings.en && w.en ? [[w.en + '!', 'en-US']] : []));
+});
+
+/* ---------- 칭찬 스티커 ----------
+   Stored in localStorage as { "2026-12-04": { dinosaurs: 1, animals: 2 } } (count = rounds finished that day). */
+const pad2 = (n) => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const stickerBook = {
+  all() { const v = store.get('stickers', {}); return v && typeof v === 'object' ? v : {}; },
+  day(k) { return this.all()[k] || {}; },
+  add(cat, k = dayKey()) {
+    const all = this.all(); const d = all[k] || (all[k] = {});
+    d[cat] = (d[cat] || 0) + 1; store.set('stickers', all);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return d[cat];
+  },
+  total() { return Object.values(this.all()).reduce((n, d) => n + Object.keys(d).length, 0); },
+};
+const catKo = (c) => (DATA && DATA.categories[c] ? DATA.categories[c].ko : c);
+const childName = () => String(settings.childName || '').trim();
+// 지우 → 지우야, 민준 → 민준아
+function callName(name) {
+  const c = name.charCodeAt(name.length - 1) - 0xac00;
+  if (c < 0 || c >= 11172) return name;
+  return name + (c % 28 ? '아' : '야');
+}
+function updateCalBadges() {
+  const n = Object.keys(stickerBook.day(dayKey())).length;
+  ['#cal-badge-home', '#cal-badge-done'].forEach((id) => { const b = $(id); b.hidden = !n; b.textContent = n; });
+}
+function closeSticker() {
+  const ov = $('#sticker-get');
+  if (ov._skip) ov._skip();
+}
+async function giveSticker(cat, count) {
+  const ov = $('#sticker-get'), fly = $('#sg-fly');
+  const my = game.loop;
+  $('#sg-sticker').innerHTML = stickerSVG(cat);
+  $('#sg-label').textContent = count > 1 ? `${catKo(cat)} 스티커 하나 더!` : `${catKo(cat)} 스티커!`;
+  const COLORS = ['#FFD666', '#FF8FAE', '#7CC6F2', '#7ED9AE', '#B197FC', '#FFAD8A'];
+  $('#sg-confetti').innerHTML = Array.from({ length: 34 }, (_, i) => {
+    const a = (i / 34) * Math.PI * 2 + Math.random() * 0.3, d = 220 + Math.random() * 260;
+    const shape = i % 3 === 0 ? 'round' : i % 3 === 1 ? 'strip' : '';
+    return `<i class="${shape}" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d * 0.8)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${COLORS[i % COLORS.length]};animation-delay:${(0.5 + Math.random() * 0.15).toFixed(2)}s"></i>`;
+  }).join('');
+  fly.getAnimations().forEach((a) => a.cancel());
+  ov.classList.remove('out'); ov.hidden = false;
+  sfx.sparkle();
+  const name = childName();
+  say(700, (name ? callName(name) + ', ' : '') + (count > 1 ? `${catKo(cat)} 스티커 또 받았어!` : `${catKo(cat)} 스티커 받았어!`));
+  // tap anywhere to skip the wait
+  await new Promise((r) => { const t = setTimeout(r, 3600); ov._skip = () => { clearTimeout(t); r(); }; });
+  ov._skip = null;
+  const target = $('#btn-done-cal');
+  if (my === game.loop && !$('#screen-done').hidden) {
+    // fly into the calendar button
+    const a = fly.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const dx = (b.left + b.width / 2 - (a.left + a.width / 2)) / stageScale;
+    const dy = (b.top + b.height / 2 - (a.top + a.height / 2)) / stageScale;
+    sfx.swoosh();
+    ov.classList.add('out');
+    const anim = fly.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0deg)' },
+      { transform: `translate(${dx * 0.3}px,${dy * 0.3 - 80}px) scale(.8) rotate(-12deg)`, offset: 0.35 },
+      { transform: `translate(${dx}px,${dy}px) scale(.3) rotate(20deg)`, opacity: 0.9 },
+    ], { duration: 750, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+    await anim.finished.catch(() => {});
+    target.classList.remove('got'); void target.offsetWidth; target.classList.add('got');
+  }
+  ov.hidden = true; ov.classList.remove('out');
+  fly.getAnimations().forEach((x) => x.cancel());
+}
+$('#sticker-get').addEventListener('click', closeSticker);
+
+/* calendar */
+const cal = { y: 0, m: 0 };
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+function openCalendar() {
+  cancelAutoNext(); game.loop++; hush(); hear.stop(); stopListening();
+  $('#sticker-get').hidden = true;
+  const now = new Date(); cal.y = now.getFullYear(); cal.m = now.getMonth();
+  renderCalendar(); show('calendar');
+  const name = childName();
+  say(name ? `${name}의 스티커 달력!` : '스티커 달력!');
+}
+function renderCalendar() {
+  const name = childName();
+  $('#cal-title').textContent = name ? `${name}의 스티커 달력` : '스티커 달력';
+  const now = new Date();
+  $('#cal-month').textContent = cal.y === now.getFullYear() ? `${cal.m + 1}월` : `${cal.y}년 ${cal.m + 1}월`;
+  $('#cal-next').disabled = cal.y > now.getFullYear() || (cal.y === now.getFullYear() && cal.m >= now.getMonth());
+  const all = stickerBook.all(), today = dayKey();
+  const first = new Date(cal.y, cal.m, 1).getDay(), days = new Date(cal.y, cal.m + 1, 0).getDate();
+  const rows = Math.ceil((first + days) / 7);
+  let html = '', monthCount = 0;
+  for (let i = 0; i < first; i++) html += '<i class="day empty"></i>';
+  for (let d = 1; d <= days; d++) {
+    const k = `${cal.y}-${pad2(cal.m + 1)}-${pad2(d)}`;
+    const cats = Object.keys(all[k] || {});
+    monthCount += cats.length;
+    const future = k > today;
+    const shown = cats.length > 3 ? cats.slice(0, 2) : cats;
+    html += `<button class="day${k === today ? ' today' : ''}${future ? ' future' : ''}${cats.length ? ' has' : ''}" data-k="${k}"${future ? ' disabled' : ''}>
+      <span class="num">${d}</span><span class="day-st">${shown.map((c, j) => stickerSVG(c, 'r' + (j % 3))).join('')}${cats.length > 3 ? `<em>+${cats.length - 2}</em>` : ''}</span></button>`;
+  }
+  const grid = $('#cal-grid');
+  grid.innerHTML = html;
+  grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+  grid.classList.toggle('six', rows > 5);
+  $('#cal-sum').innerHTML = monthCount ? `${stickerSVG('numbers', 'mini')}<span>이번 달 <b>${monthCount}</b>개</span>` : '<span>놀이를 끝내면 스티커를 받아요</span>';
+}
+function openDay(k) {
+  const [y, m, d] = k.split('-').map(Number);
+  const dayObj = stickerBook.day(k), cats = Object.keys(dayObj);
+  const wd = WEEK[new Date(y, m - 1, d).getDay()];
+  $('#cal-modal-title').textContent = `${m}월 ${d}일 ${wd}요일`;
+  $('#cal-modal-sub').textContent = cats.length ? `스티커 ${cats.length}개` + (k === dayKey() ? ' · 오늘' : '') : '';
+  $('#cal-modal-list').classList.toggle('few', cats.length <= 3);
+  $('#cal-modal-list').innerHTML = cats.length ? cats.map((c, i) =>
+    `<button class="msticker" data-c="${c}" style="animation-delay:${0.08 + i * 0.07}s">${stickerSVG(c)}<span>${catKo(c)}</span>${dayObj[c] > 1 ? `<b class="times">×${dayObj[c]}</b>` : ''}</button>`).join('')
+    : `<div class="cal-empty">${stickerSVG('animals', 'ghost')}<p>${k === dayKey() ? '오늘은 아직 스티커가 없어요.<br>놀이를 끝까지 하면 받을 수 있어요!' : '이날은 스티커가 없어요'}</p></div>`;
+  $('#cal-modal').hidden = false;
+  say(`${m}월 ${d}일`, ...(cats.length ? [200, `스티커 ${cats.length}개!`] : []));
+}
+function closeDay() { $('#cal-modal').hidden = true; hush(); }
+$('#btn-calendar').addEventListener('click', () => { audio(); openCalendar(); });
+$('#btn-done-cal').addEventListener('click', () => { audio(); openCalendar(); });
+$('#btn-cal-home').addEventListener('click', () => goHome());
+$('#cal-prev').addEventListener('click', () => { if (--cal.m < 0) { cal.m = 11; cal.y--; } renderCalendar(); });
+$('#cal-next').addEventListener('click', () => { if (++cal.m > 11) { cal.m = 0; cal.y++; } renderCalendar(); });
+$('#cal-grid').addEventListener('click', (e) => { const b = e.target.closest('.day[data-k]'); if (b && !b.disabled) openDay(b.dataset.k); });
+$('#cal-modal').addEventListener('click', (e) => { if (e.target === $('#cal-modal')) closeDay(); });
+$('#cal-modal-close').addEventListener('click', closeDay);
+$('#cal-modal-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.msticker'); if (!b) return;
+  b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+  sfx.ding(); say(`${catKo(b.dataset.c)} 스티커!`);
+});
+
+/* backup code: BW1-<base64url of {n: name, s: {"20261204": "da2"}}> */
+const ST_CODE = { animals: 'a', fruits: 'f', vehicles: 'v', dinosaurs: 'd', colors: 'c', numbers: 'n', consonants: 'k', vowels: 'o', alphabet: 'b' };
+const ST_FROM = Object.fromEntries(Object.entries(ST_CODE).map(([k, v]) => [v, k]));
+const b64e = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+function makeBackup() {
+  const s = {};
+  for (const [k, d] of Object.entries(stickerBook.all())) {
+    const v = Object.entries(d).filter(([c]) => ST_CODE[c]).map(([c, n]) => ST_CODE[c] + (n > 1 ? n : '')).join('');
+    if (v) s[k.replace(/-/g, '')] = v;
+  }
+  return 'BW1-' + b64e(JSON.stringify({ n: childName(), s }));
+}
+function readBackup(code) {
+  const raw = String(code || '').replace(/\s/g, '');
+  if (!/^BW1-[A-Za-z0-9_-]+$/.test(raw)) throw new Error('format');
+  const o = JSON.parse(b64d(raw.slice(4)));
+  if (!o || typeof o.s !== 'object') throw new Error('format');
+  const out = {};
+  for (const [k, v] of Object.entries(o.s)) {
+    if (!/^\d{8}$/.test(k) || typeof v !== 'string') continue;
+    const day = {};
+    for (const [, c, n] of v.matchAll(/([a-z])(\d*)/g)) if (ST_FROM[c]) day[ST_FROM[c]] = Math.max(1, Math.min(99, Number(n) || 1));
+    if (Object.keys(day).length) out[`${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}`] = day;
+  }
+  return { name: typeof o.n === 'string' ? o.n.slice(0, 10) : '', stickers: out };
+}
+// 복원은 합치기: 이미 있는 스티커는 그대로 두고 더 많은 쪽을 남김
+function restoreBackup(code) {
+  const { name, stickers } = readBackup(code);
+  const all = stickerBook.all();
+  let added = 0;
+  for (const [k, d] of Object.entries(stickers)) {
+    const cur = all[k] || (all[k] = {});
+    for (const [c, n] of Object.entries(d)) { if (!cur[c]) added++; cur[c] = Math.max(cur[c] || 0, n); }
+  }
+  store.set('stickers', all);
+  if (name && !childName()) { settings.childName = name; saveSettings(); }
+  return { added, total: Object.values(stickers).reduce((n, d) => n + Object.keys(d).length, 0) };
+}
+let backupMode = null;
+function showBackup(mode) {
+  backupMode = mode;
+  const panel = $('#backup-panel'), ta = $('#backup-code'), act = $('#btn-backup-act'), msg = $('#backup-msg');
+  if (panel.hidden === false && panel.dataset.mode === mode) { panel.hidden = true; return; }
+  panel.hidden = false; panel.dataset.mode = mode; msg.textContent = '';
+  if (mode === 'export') {
+    ta.readOnly = true; ta.value = makeBackup(); ta.placeholder = '';
+    act.textContent = '복사하기';
+    msg.textContent = `스티커 ${stickerBook.total()}개가 들어 있어요. 메모나 메시지에 붙여 넣어 보관하세요.`;
+  } else {
+    ta.readOnly = false; ta.value = ''; ta.placeholder = 'BW1- 로 시작하는 백업 코드를 붙여 넣어 주세요';
+    act.textContent = '복원하기';
+    setTimeout(() => ta.focus(), 50);
+  }
+}
+$('#btn-backup').addEventListener('click', () => showBackup('export'));
+$('#btn-restore').addEventListener('click', () => showBackup('import'));
+$('#btn-backup-act').addEventListener('click', async () => {
+  const ta = $('#backup-code'), msg = $('#backup-msg');
+  if (backupMode === 'export') {
+    let ok = false;
+    try { await navigator.clipboard.writeText(ta.value); ok = true; } catch {}
+    if (!ok) { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); try { ok = document.execCommand('copy'); } catch {} }
+    msg.textContent = ok ? '복사했어요! 메모 앱 같은 곳에 붙여 넣어 두세요.' : '코드를 길게 눌러 직접 복사해 주세요.';
+  } else {
+    try {
+      const r = restoreBackup(ta.value);
+      msg.textContent = r.added ? `스티커 ${r.added}개를 새로 불러왔어요 (코드 안의 스티커 ${r.total}개).` : `이미 다 있는 스티커예요 (코드 안의 스티커 ${r.total}개).`;
+      updateCalBadges(); renderSettings();
+    } catch { msg.textContent = '코드를 읽을 수 없어요. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.'; }
+  }
 });
 
 /* ---------- iPad sleep / app switch ----------
@@ -607,6 +827,7 @@ function renderSettings() {
     const v = String(settings[seg.dataset.key]);
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   });
+  if (document.activeElement !== $('#set-name')) $('#set-name').value = settings.childName || '';
   $('#set-en').classList.toggle('on', !!settings.en);
   $('#set-en').setAttribute('aria-checked', String(!!settings.en));
   const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -617,7 +838,9 @@ function renderSettings() {
     `버전 ${APP_VERSION}`,
   ].join(' · ');
 }
-function openSettings() { game.loop++; hear.stop(); stopListening(); hush(); loadVoices(); renderSettings(); show('settings'); }
+$('#set-name').addEventListener('input', (e) => { settings.childName = e.target.value.slice(0, 10); saveSettings(); });
+$('#set-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+function openSettings() { $('#backup-panel').hidden = true; game.loop++; hear.stop(); stopListening(); hush(); loadVoices(); renderSettings(); show('settings'); }
 $('#btn-close-settings').addEventListener('click', () => goHome(false));
 $('#set-cats').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -673,7 +896,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.10.0';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });
@@ -684,10 +907,11 @@ const APP_VERSION = '1.9.1';
   }
   if (!['granted', 'skipped'].includes(store.get('perm', null))) show('permission');
   else { renderHome(); show('home'); }
+  updateCalBadges();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 })();
 
 // test hooks (used by automated checks)
-window.__bw = { matchOne, isCorrect, jamo, syllables, settings, game, pickWords };
+window.__bw = { matchOne, isCorrect, jamo, syllables, settings, game, pickWords, stickerBook, makeBackup, readBackup, restoreBackup, giveSticker, openDay, callName };

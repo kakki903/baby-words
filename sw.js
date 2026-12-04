@@ -1,10 +1,11 @@
 /* 아기 단어 놀이 service worker: offline cache */
-const VERSION = 'bw-v1.9.1';
+const VERSION = 'bw-v1.10.0';
 const SHELL = [
   "./",
   "index.html",
   "style.css",
   "app.js",
+  "stickers.js",
   "words.json",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
