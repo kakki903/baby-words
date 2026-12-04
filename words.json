@@ -2064,7 +2064,6 @@
    "en": "B",
    "aliases": [
     "b",
-    "삐",
     "bee"
    ],
    "image": "images/alphabet/b.webp",
@@ -2089,8 +2088,7 @@
    "ko": "디",
    "en": "D",
    "aliases": [
-    "d",
-    "띠"
+    "d"
    ],
    "image": "images/alphabet/d.webp",
    "imageHiRes": "images/alphabet/d.png"
@@ -2234,8 +2232,7 @@
    "ko": "피",
    "en": "P",
    "aliases": [
-    "p",
-    "삐"
+    "p"
    ],
    "image": "images/alphabet/p.webp",
    "imageHiRes": "images/alphabet/p.png"
@@ -2282,8 +2279,7 @@
    "ko": "티",
    "en": "T",
    "aliases": [
-    "t",
-    "띠"
+    "t"
    ],
    "image": "images/alphabet/t.webp",
    "imageHiRes": "images/alphabet/t.png"

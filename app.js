@@ -44,7 +44,7 @@ function audio() {
     if (!AC) return null;
     actx = new AC();
   }
-  if (actx.state === 'suspended') actx.resume();
+  if (actx.state !== 'running') { try { actx.resume(); } catch {} } // iOS: 'suspended' or 'interrupted'
   return actx;
 }
 function tone(freq, at, dur, { type = 'sine', gain = 0.25, to = null } = {}) {
@@ -131,10 +131,11 @@ async function say(...parts) {
   const my = ++speakToken;
   if (synth) synth.cancel();
   for (const p of parts) {
-    if (my !== speakToken) return;
+    if (my !== speakToken) return false;
     if (typeof p === 'number') { await sleep(p); continue; }
     if (Array.isArray(p)) await speak(p[0], p[1]); else await speak(p);
   }
+  return my === speakToken; // false when something else started talking meanwhile
 }
 function hush() { speakToken++; if (synth) synth.cancel(); }
 
@@ -184,6 +185,7 @@ function matchOne(heard, target, mode) {
   if (mode === 'strict') return false;
   const isLatin = /^[a-z]+$/.test(t);
   if (isLatin) return t.length >= 3 && a.includes(t);
+  if (!/^[가-힣]+$/.test(t)) return false; // digits ("10") and mixed text: exact only, so "11" is not 열
   const tc = [...t], L = tc.length;
   if (L >= 2 && a.includes(t)) return true; // "이건 사과" — the full word appears
   if (L === 1) return false; // 한 글자 단어는 정확히 그 글자일 때만 (배, 곰, 감, 귤)
@@ -199,9 +201,24 @@ function matchOne(heard, target, mode) {
   }
   return false;
 }
+const namesOf = (w) => [w.ko, ...(w.aliases || []), w.en].map(norm).filter(Boolean);
+// said exactly this word, optionally with a particle ("사과", "사과야")
+const exactly = (h, t) => sameJamo(h, t) || (h.startsWith(t) && PARTICLE.test(h.slice(t.length)));
+const longEnough = (n) => (/^[가-힣]+$/.test(n) ? n.length >= 2 : n.length >= 3);
 function isCorrect(alts, word) {
   const targets = [word.ko, ...(word.aliases || []), word.en];
-  return alts.some((h) => targets.some((t) => matchOne(h, t, settings.match)));
+  const own = namesOf(word);
+  // other words of the same tab: saying one of those is not this answer
+  // (돌고래 is not 고래, 에이치 is not 에이, 트랙터 is not 트럭)
+  const others = DATA ? DATA.words.filter((o) => o.category === word.category && o !== word).flatMap(namesOf) : [];
+  return alts.some((raw) => {
+    const h = norm(raw);
+    if (!h) return false;
+    if (own.some((t) => exactly(h, t))) return true;
+    if (others.some((o) => exactly(h, o))) return false;
+    if (others.some((o) => longEnough(o) && h.includes(o) && !own.some((t) => t.includes(o)))) return false;
+    return targets.some((t) => matchOne(raw, t, settings.match));
+  });
 }
 
 /* ---------- speech recognition ---------- */
@@ -244,9 +261,16 @@ function listen(word, { silenceMs = 5000, maxMs = 9000 } = {}) {
 function stopListening() { if (activeFinish) activeFinish(); }
 
 /* ---------- screens ---------- */
+let shownAt = 0;
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + id; });
+  shownAt = performance.now();
 }
+// a toddler's double tap must not hit the button that appears in the same spot on the next screen
+// (다음 → 맞았어요 (부모) on the quiz, 맞았어요 → 다음 on the answer screen)
+stage.addEventListener('click', (e) => {
+  if (performance.now() - shownAt < 450 && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 function stars(el, spots) {
   el.innerHTML = spots.map(([x, y, s], i) =>
     `<svg style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-delay:${i * 0.07}s"><use href="#i-star"/></svg>`).join('');
@@ -400,7 +424,6 @@ async function speakWhileListening(...parts) {
   if (my === game.loop && onQuiz()) hear.unmute();
 }
 
-function onQuiz() { return !$('#screen-quiz').hidden; }
 function showQuestion() {
   const w = game.words[game.i];
   game.attempts = 0; game.loop++;
@@ -452,10 +475,10 @@ function fillAnswer(w) {
 async function readAnswer(w, my) {
   const ko = $('#answer-ko'), en = $('#answer-en');
   ko.classList.add('show');
-  await say(w.ko + '!');
+  if (!await say(w.ko + '!')) return; // 다시 듣기 / 다음 took over
   if (my !== game.i || $('#screen-answer').hidden) return;
   if (w.en) en.classList.add('show');
-  if (settings.en && w.en) await say([w.en + '!', 'en-US']);
+  if (settings.en && w.en && !await say([w.en + '!', 'en-US'])) return;
   if (my !== game.i || $('#screen-answer').hidden) return;
   $('#btn-next').classList.add('bounce');
   startAutoNext();
@@ -534,6 +557,8 @@ $('#btn-next').addEventListener('click', next);
 $('#btn-listen-again').addEventListener('click', async () => {
   const w = game.words[game.i], my = game.i;
   cancelAutoNext();
+  $('#answer-ko').classList.add('show'); if (w.en) $('#answer-en').classList.add('show');
+  $('#btn-next').classList.add('bounce');
   await say(w.ko + '!', ...(settings.en && w.en ? [[w.en + '!', 'en-US']] : []));
   if (my === game.i && !$('#screen-answer').hidden && !autoNextTimer) startAutoNext();
 });
@@ -543,6 +568,23 @@ $('#stickers').addEventListener('click', (e) => {
   const b = e.target.closest('.sticker'); if (!b) return;
   const w = game.words[+b.dataset.k];
   say(w.ko + '!', ...(settings.en && w.en ? [[w.en + '!', 'en-US']] : []));
+});
+
+/* ---------- iPad sleep / app switch ----------
+   Safari stops the mic and speech in the background; pause cleanly and pick up again on return. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hush(); cancelAutoNext();
+    if (hear.active) { hear.stop(); hear.paused = true; }
+    return;
+  }
+  audio();
+  if (hear.paused && onQuiz()) { hear.paused = false; hear.start(game.words[game.i]); }
+  else if (!$('#screen-answer').hidden) {
+    $('#answer-ko').classList.add('show'); if (game.words[game.i]?.en) $('#answer-en').classList.add('show');
+    $('#btn-next').classList.add('bounce'); startAutoNext();
+  }
+  hear.paused = false;
 });
 
 /* ---------- parent lock: 3-second long press ---------- */
@@ -631,7 +673,7 @@ $('#btn-mic-on').addEventListener('click', async () => {
 });
 
 /* ---------- boot ---------- */
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 (async function boot() {
   try {
     const res = await fetch('words.json', { cache: 'no-cache' });

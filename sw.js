@@ -1,5 +1,5 @@
 /* 아기 단어 놀이 service worker: offline cache */
-const VERSION = 'bw-v1.9.0';
+const VERSION = 'bw-v1.9.1';
 const SHELL = [
   "./",
   "index.html",
